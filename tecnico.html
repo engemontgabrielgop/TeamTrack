@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR" translate="no">
+<head>
+<meta charset="UTF-8"><meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#B91C1C">
+<title>TeamTrack PRO</title>
+<link rel="manifest" href="manifest-tecnico.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="base.css?v=1">
+<style>
+header{padding:10px 14px;gap:10px}.marca svg{height:15px}header .eng{height:10px}
+main{padding:14px;max-width:560px;width:100%;margin:0 auto;display:grid;gap:12px}
+.box h2{margin:0 0 4px;font-size:18px;color:var(--primaria)}.d{color:var(--medio);font-size:13px;margin:0}
+.st{border-radius:14px;padding:14px;color:#fff;font-weight:700;font-size:16px}.st small{display:block;font-weight:400;font-size:13px;opacity:.95;margin-top:4px}
+.verde{background:#16A34A}.azul{background:#2563EB}.amarelo{background:#B45309}.cinza{background:#4B5563}
+.btnf{display:block;width:100%;background:var(--primaria);color:#fff;border-radius:999px;padding:15px;font-weight:800;font-size:16px;margin-top:12px;text-align:center}
+.cod{font-size:30px!important;letter-spacing:10px;text-align:center;font-weight:800}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.cal b{font-size:11px;color:var(--medio);text-align:center}.cal span{border-radius:8px;min-height:40px;font-size:13px;font-weight:700;padding:4px;background:var(--campo);position:relative}.cal span i{display:block;font-style:normal;font-size:9px;font-weight:700;margin-top:2px}.cal span.pl{box-shadow:inset 0 0 0 2px var(--primaria)}.cal span.hoje{outline:2px solid var(--texto)}
+.lin{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--linha);font-size:14px}.lin:last-child{border-bottom:0}
+.leg{font-size:12px;color:var(--medio);line-height:1.5;margin-top:6px}
+</style>
+</head>
+<body><div id="app"><div class="centro">Carregando...</div></div>
+<script type="module">
+import * as C from './comum.js?v=1';
+const { $, h, aviso, toast, br, isoLocal, dois, nomeMes, mesDe, diasNoMes, diaSemana, SEMANA, CODIGOS, fora, msgErro, marca, engemont, rodape } = C;
+const INTERVALO = 5 * 60000;
+let EU = null, agenda = null, posicao = null, ultimoEnvio = 0, enviados = 0, erroGps = '', timer = null, vigia = null, trava = null, pararAgenda = () => {};
+const ref = (n, id) => C.F.doc(C.db, n, id);
+const tela = (...c) => $('#app').replaceChildren(h('header', {}, marca(), engemont()), h('div', { id: 'semnet', hidden: navigator.onLine }, 'Sem internet: as localizações ficam guardadas e sobem quando o sinal voltar.'), h('main', {}, c), rodape());
+addEventListener('online', () => { const s = $('#semnet'); if (s) s.hidden = true; }); addEventListener('offline', () => { const s = $('#semnet'); if (s) s.hidden = false; });
+
+/* ---------- ativação ---------- */
+function telaAtivar(msg) {
+  const cod = h('input', { class: 'cod', inputMode: 'numeric', maxLength: 6, placeholder: '000000', 'aria-label': 'Código de ativação', autocomplete: 'one-time-code' }), btn = h('button', { class: 'btnf', type: 'submit' }, 'Ativar');
+  tela(h('form', { class: 'box', onsubmit: async e => {
+    e.preventDefault(); const c = cod.value.replace(/\D/g, '');
+    if (c.length !== 6) return aviso('Código', 'O código tem 6 números.');
+    btn.disabled = true; btn.textContent = 'Ativando...';
+    try {
+      const a = await C.F.getDoc(ref('tt_ativacoes', c));
+      if (!a.exists()) throw { code: 'vencido' };
+      const { email, senha } = a.data();
+      await C.U.signInWithEmailAndPassword(C.auth, email, senha);
+      C.F.deleteDoc(ref('tt_ativacoes', c)).catch(() => {});
+    } catch (er) {
+      btn.disabled = false; btn.textContent = 'Ativar';
+      aviso('Não foi possível ativar', er?.code === 'vencido' || er?.code === 'permission-denied' ? 'Código não encontrado ou vencido. Peça um novo código à coordenação.' : msgErro(er));
+    }
+  } }, h('h2', {}, 'Ativar este celular'), h('p', { class: 'd' }, msg || 'Digite o código de 6 números que a coordenação passou para você.'), h('label', {}, 'Código', cod), btn));
+}
+
+/* ---------- localização ---------- */
+const hojeCod = () => { if (!agenda || agenda.mes !== mesDe()) return ''; const d = new Date().getDate(); return agenda.convocado?.[d] ? '' : (agenda.dias?.[d] || ''); };
+function ligarGps() {
+  if (!('geolocation' in navigator)) { erroGps = 'Este navegador não tem localização.'; return desenhar(); }
+  if (vigia !== null) navigator.geolocation.clearWatch(vigia);
+  vigia = navigator.geolocation.watchPosition(p => { posicao = p; erroGps = ''; if (!ultimoEnvio || Date.now() - ultimoEnvio >= INTERVALO) enviar(); else desenhar(); },
+    e => { erroGps = e.code === 1 ? 'Localização bloqueada. Toque em "Permitir localização" ou libere nas configurações do navegador.' : 'Procurando o sinal do GPS...'; desenhar(); },
+    { enableHighAccuracy: true, maximumAge: 60000, timeout: 60000 });
+  clearInterval(timer); timer = setInterval(enviar, INTERVALO);
+}
+async function manterTela() { try { if ('wakeLock' in navigator && document.visibilityState === 'visible' && !trava) { trava = await navigator.wakeLock.request('screen'); trava.addEventListener('release', () => { trava = null; }); } } catch { trava = null; } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && EU) { manterTela(); if (Date.now() - ultimoEnvio >= INTERVALO) enviar(); desenhar(); } });
+// Grava a localização no documento da hora: tt_rotas/{pessoa}_{AAAAMMDDHH}. Sem internet, fica guardada e sobe depois.
+function enviar() {
+  if (!EU || !posicao) return desenhar();
+  if (fora(hojeCod())) return desenhar();
+  const agora = new Date(), c = posicao.coords, pt = { t: agora.toISOString(), la: c.latitude, lo: c.longitude, pr: Math.round(c.accuracy || 0) };
+  const chave = `${agora.getFullYear()}${dois(agora.getMonth() + 1)}${dois(agora.getDate())}${dois(agora.getHours())}`;
+  navigator.getBattery?.().then(b => b && (pt.ba = Math.round(b.level * 100))).catch(() => {}).finally(() => {
+    C.F.setDoc(ref('tt_rotas', `${EU.pessoa}_${chave}`), { pessoa: EU.pessoa, dia: isoLocal(agora), hora: chave, ultima: pt, pontos: C.F.arrayUnion(pt), atualizado: C.F.serverTimestamp() }, { merge: true })
+      .catch(e => { if (e?.code === 'permission-denied') { aviso('Celular desativado', 'Este celular foi desativado ou trocado. Peça um novo código à coordenação.'); } });
+    ultimoEnvio = Date.now(); enviados++; desenhar();
+  });
+}
+
+/* ---------- tela principal ---------- */
+function desenhar() {
+  if (!EU) return;
+  const cod = hojeCod(), min = ultimoEnvio ? Math.round((Date.now() - ultimoEnvio) / 6e4) : null;
+  const st = fora(cod) ? h('div', { class: 'st azul' }, `${CODIGOS[cod].nome}: localização desligada hoje`, h('small', {}, 'Volta a enviar sozinho no próximo dia de trabalho.'))
+    : erroGps ? h('div', { class: 'st amarelo' }, 'Localização não está chegando', h('small', {}, erroGps))
+    : !posicao ? h('div', { class: 'st cinza' }, 'Ligando a localização...', h('small', {}, 'Se o celular perguntar, toque em "Permitir".'))
+    : h('div', { class: 'st verde' }, 'Localização ativa', h('small', {}, `Envia a cada 5 minutos com esta página aberta.${min !== null ? ` Último envio ${min ? 'há ' + min + ' min' : 'agora'}.` : ''}`));
+  const m = mesDe(), n = diasNoMes(m), prim = diaSemana(m, 1), hoje = new Date().getDate(), ag = agenda && agenda.mes === m ? agenda : { dias: {}, plantao: {} };
+  const cal = h('div', { class: 'cal' }, SEMANA.map(s => h('b', {}, s[0])), Array.from({ length: prim }, () => h('div', {})), Array.from({ length: n }, (_, i) => { const d = i + 1, c = ag.dias?.[d], pl = ag.plantao?.[d];
+    return h('span', { class: (pl ? 'pl ' : '') + (d === hoje ? 'hoje' : ''), style: c ? `background:${CODIGOS[c].cor};color:${CODIGOS[c].txt}` : '' }, String(d), c ? h('i', {}, CODIGOS[c].nome.replace('Folga concedida', 'Concedida')) : pl ? h('i', { style: 'color:var(--primaria)' }, String(pl).startsWith('cobre') ? 'Cobre' : 'Plantão') : null); }));
+  const faixa = l => { const r = []; for (const d of l) { const u = r[r.length - 1]; if (u && d === u[1] + 1) u[1] = d; else r.push([d, d]); } return r.map(([a, b]) => a === b ? `${a}` : `${a} a ${b}`).join(', '); };
+  const dias = k => Object.keys(ag.dias || {}).filter(d => ag.dias[d] === k).map(Number).sort((a, b) => a - b), pls = Object.keys(ag.plantao || {}).map(Number).sort((a, b) => a - b);
+  tela(h('p', { class: 'd' }, h('b', { style: 'color:var(--texto)' }, EU.nome)), st,
+    erroGps.startsWith('Localização bloqueada') || !posicao ? h('button', { class: 'btnf', type: 'button', onclick: ligarGps }, 'Permitir localização') : null,
+    h('section', { class: 'box' }, h('h2', {}, `Minha escala · ${nomeMes(m)}`), cal,
+      h('div', { style: 'margin-top:10px' }, [['Folgas', dias('F')], ['Folga concedida', dias('FC')], ['Férias', dias('FE')], ['Plantão', pls]].filter(([, l]) => l.length).map(([r, l]) => h('div', { class: 'lin' }, h('b', {}, r), h('span', {}, faixa(l))))),
+      h('p', { class: 'leg' }, 'Contorno vermelho = plantão. Troca do plantão: sexta às 16h.')),
+    h('p', { class: 'leg' }, 'Versão de teste: a localização só é enviada com esta página aberta e a tela ligada. Celular corporativo: a localização vai para a coordenação da Engemont, exceto nos dias de folga, férias e afastamento.'));
+}
+
+/* ---------- abertura ---------- */
+C.iniciarFirebase().then(() => {
+  C.U.onAuthStateChanged(C.auth, async user => {
+    pararAgenda(); EU = null; clearInterval(timer);
+    if (!user) return telaAtivar();
+    tela(h('div', { class: 'centro' }, 'Carregando...'));
+    try {
+      const d = await C.F.getDoc(ref('tt_dispositivos', user.uid)), x = d.data();
+      if (!x) return tela(h('section', { class: 'box' }, h('h2', {}, 'Esta página é do celular do técnico'), h('p', { class: 'd' }, 'Para a coordenação, use o painel.'), h('a', { class: 'btnf', href: 'pc.html', style: 'text-decoration:none' }, 'Abrir o painel'), h('button', { class: 'btn2', type: 'button', style: 'width:100%;margin-top:10px', onclick: () => C.U.signOut(C.auth) }, 'Ativar com um código')));
+      if (!x.ativo) { await C.U.signOut(C.auth); return telaAtivar('Este celular foi desativado ou trocado. Digite o novo código que a coordenação passar.'); }
+      EU = { uid: user.uid, pessoa: x.pessoa, nome: x.nome };
+      const ouvir = () => { pararAgenda(); pararAgenda = C.F.onSnapshot(ref('tt_agenda', `${EU.pessoa}_${mesDe()}`), s => { agenda = s.data() || { mes: mesDe(), dias: {} }; desenhar(); }, () => {}); };
+      ouvir(); setInterval(() => { if (agenda && agenda.mes !== mesDe()) ouvir(); desenhar(); }, 60000);
+      desenhar(); ligarGps(); manterTela();
+    } catch (e) { tela(h('section', { class: 'box' }, h('h2', {}, 'Não foi possível abrir'), h('p', { class: 'd' }, msgErro(e)), h('button', { class: 'btnf', type: 'button', onclick: () => location.reload() }, 'Tentar de novo'))); }
+  });
+}).catch(e => tela(h('section', { class: 'box' }, h('h2', {}, 'O sistema não conseguiu iniciar'), h('p', { class: 'd' }, String(e.message || e)))));
+</script>
+</body></html>

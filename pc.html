@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR" translate="no">
+<head>
+<meta charset="UTF-8"><meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TeamTrack PRO</title>
+<link rel="icon" href="icone-192.png"><link rel="stylesheet" href="base.css?v=1">
+<style>
+header{padding:8px 16px;gap:6px;flex-wrap:wrap}header .marca{flex:none}.marca svg{height:16px}header .eng{height:11px;margin:0 auto 0 10px}
+header .btn,header .btn2{padding:6px 10px;font-size:13px;border-radius:10px}header .ativo{background:var(--texto);color:#fff;border-color:var(--texto)}
+main{padding:12px 16px;display:flex;flex-direction:column;gap:10px;min-height:0;flex:1}
+.barra{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.barra .mes{font-weight:800;font-size:16px;min-width:170px;text-align:center}
+.ferr button{padding:6px 10px;border-radius:10px;border:2px solid transparent;font-weight:700;font-size:13px}.ferr button.sel{border-color:var(--texto);box-shadow:0 0 0 2px #fff inset}
+.grade{overflow:auto;background:var(--branco);border:1px solid var(--linha);border-radius:14px;max-height:calc(100vh - 250px)}
+.grade table{border-collapse:separate;border-spacing:0;font-size:12px}.grade th,.grade td{border-right:1px solid var(--linha);border-bottom:1px solid var(--linha);padding:0;text-align:center;min-width:26px;height:26px}
+.grade th{background:var(--campo);position:sticky;top:0;z-index:2;font-size:11px;color:var(--medio);padding:3px 2px;line-height:1.1}.grade th.fds,.grade td.fds{background:#E5E7EB}
+.grade .nome{position:sticky;left:0;z-index:1;background:var(--branco);text-align:left;padding:0 8px;min-width:190px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
+.grade th.nome{z-index:3;background:var(--campo)}.grade tr.grupo td{background:var(--texto);color:#fff;text-align:left;padding:4px 8px;font-weight:700;font-size:12px;position:sticky;left:0}
+.grade td.cel{cursor:pointer;font-weight:800;font-size:11px}.grade td.cel:hover{outline:2px solid var(--primaria);outline-offset:-2px}.grade td.tot{min-width:34px;font-weight:700;background:var(--campo)}.grade td.tot.ruim{color:#fff;background:var(--alerta)}
+.grade th.prob{color:#fff;background:var(--alerta)}.conv{box-shadow:inset 0 0 0 3px #16A34A}
+.alertas{background:var(--branco);border:1px solid var(--linha);border-radius:14px;padding:10px 14px;max-height:180px;overflow:auto;font-size:13px}.alertas li{margin:3px 0}.alertas .ok{color:var(--ok);font-weight:700}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--medio)}.leg span{display:inline-flex;align-items:center;gap:5px}.leg i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.tab{border-collapse:collapse;width:100%;font-size:13px;background:var(--branco)}.tab th{background:var(--campo);text-align:left;padding:9px;font-size:11.5px;color:var(--medio);position:sticky;top:0}.tab td{padding:7px 9px;border-bottom:1px solid var(--linha)}
+.caixa{background:var(--branco);border:1px solid var(--linha);border-radius:14px;overflow:auto}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.g .cheia{grid-column:1/-1}.dica{color:var(--medio);margin:0 0 12px;line-height:1.45}
+.mapa{display:grid;grid-template-columns:330px 1fr;gap:10px;flex:1;min-height:560px}#mapa{border-radius:14px;border:1px solid var(--linha);min-height:560px}
+.lista-p{background:var(--branco);border:1px solid var(--linha);border-radius:14px;overflow:auto;max-height:calc(100vh - 190px)}.lista-p button{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;padding:9px 12px;border-bottom:1px solid var(--linha);font-size:13px}.lista-p small{display:block;color:var(--medio)}
+.pt{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none;margin-top:4px}.verde{background:#16A34A}.amarelo{background:#F59E0B}.vermelho{background:#DC2626}.cinza{background:#9CA3AF}.azul{background:#2563EB}
+.codigo{font-size:46px;font-weight:900;letter-spacing:8px;text-align:center;background:var(--campo);border-radius:14px;padding:14px;margin:10px 0}
+.aviso-faixa{background:#FEF3C7;border:1px solid #F59E0B;border-radius:12px;padding:8px 12px;font-size:13px}
+dialog.xl{width:min(1000px,calc(100vw - 32px))}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+</head>
+<body><div id="app"><div class="centro">Carregando...</div></div>
+<script type="module">
+import * as C from './comum.js?v=1';
+const { $, h, aviso, toast, br, isoLocal, dois, chave, semAcento, MESES, SEMANA, diasNoMes, diaSemana, nomeMes, mesDe, somaMes, curto, primeiro, hora, CIDADES, MODO_PADRAO, FUNCOES, ORDEM_FUNCAO, CODIGOS, fora, msgErro, marca, engemont, rodape, comecar, sair, botoesImagem, criarLogin, esperar } = C;
+const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', LEAF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+const script = (url, ok) => ok() ? Promise.resolve() : new Promise((res, no) => document.head.append(h('script', { src: url, onload: res, onerror: () => no({ code: 'unavailable' }) })));
+const carregarXLSX = () => script(XLSX_URL, () => window.XLSX), carregarLeaflet = () => script(LEAF_URL, () => window.L);
+const col = n => C.F.collection(C.db, n), ref = (n, id) => C.F.doc(C.db, n, id), ler = s => s.docs.map(d => ({ id: d.id, ...d.data() }));
+let EU = null, pessoas = new Map(), cfg = { cidades: {} }, mes = mesDe(), esc = null, escHoje = null, vista = 'escala', ferramenta = 'F';
+const sujos = new Set(); let anterior = {}, tSalvar = null, pararMes = () => {}, pararMapa = () => {};
+async function ocupado(btn, fn) { const t = btn.textContent; btn.disabled = true; btn.textContent = 'Aguarde...'; try { await fn(); } catch (e) { console.error(e); aviso('Não foi possível concluir', e?.msg || msgErro(e)); } finally { btn.disabled = false; btn.textContent = t; } }
+const online = () => { if (navigator.onLine) return true; aviso('Sem internet', 'Conecte o computador à internet para gravar.'); return false; };
+const campo = (rot, props = {}, cls = '') => { const i = h(props.opcoes ? 'select' : 'input', { 'aria-label': rot, ...props, opcoes: null }, (props.opcoes || []).map(([v, r]) => h('option', { value: v, selected: v === props.value }, r))); return { i, el: h('label', { class: cls }, rot, i) }; };
+const janela = (titulo, cls, ...c) => { const d = h('dialog', { class: 'grande ' + (cls || '') }, h('h3', {}, titulo), ...c); d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); return d; };
+const btnFechar = d => h('button', { class: 'btn2', type: 'button', onclick: () => d.close() }, 'Fechar');
+const vazio = () => ({ dias: {}, cobre: {}, convocado: {}, plantao: {} });
+const ativos = () => [...pessoas.values()].filter(p => p.ativo !== false);
+const cidadeCfg = c => ({ modo: MODO_PADRAO[c] || 'rev', troca_dia: 5, troca_hora: '16:00', ...(cfg.cidades?.[c] || {}) });
+const ordenar = l => l.sort((a, b) => ORDEM_FUNCAO.indexOf(a.funcao || 'outro') - ORDEM_FUNCAO.indexOf(b.funcao || 'outro') || (a.cidade || 'ZZ').localeCompare(b.cidade || 'ZZ', 'pt-BR') || (Number(a.ordem) || 99) - (Number(b.ordem) || 99) || String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+const codigo = (e, pid, d) => e?.dias?.[pid]?.[d] || '';
+const deFolga = (e, pid, d) => fora(codigo(e, pid, d)) && !e?.convocado?.[pid]?.[d];
+const folguistaDe = cidade => ativos().filter(p => p.funcao === 'folguista' && (p.cobre || []).includes(cidade)).sort((a, b) => (Number(a.ordem) || 99) - (Number(b.ordem) || 99));
+const tecnicosDe = cidade => ativos().filter(p => (p.funcao === 'tecnico' || p.funcao === 'fixo') && p.cidade === cidade).sort((a, b) => (Number(a.ordem) || 99) - (Number(b.ordem) || 99) || String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+
+/* ---------- gravação da escala ---------- */
+// A escala do mês fica num documento só; cada pessoa recebe também a sua agenda, que o app do celular lê.
+function agendaDe(e, pid, m = mes) {
+  const pl = {}; for (const [c, dias] of Object.entries(e.plantao || {})) for (const [d, x] of Object.entries(dias || {})) if (x?.p === pid) pl[d] = x.c ? 'cobre ' + c : c;
+  return { pessoa: pid, mes: m, dias: e.dias?.[pid] || {}, convocado: e.convocado?.[pid] || {}, plantao: pl, atualizado: new Date().toISOString() };
+}
+function marcarSujo(...pids) { pids.forEach(p => sujos.add(p)); clearTimeout(tSalvar); tSalvar = setTimeout(salvar, 700); $('#st') && ($('#st').textContent = 'Salvando...'); }
+async function salvar() {
+  if (!esc) return; const m = mes, e = esc, l = [...sujos]; sujos.clear();
+  try {
+    const b = C.F.writeBatch(C.db); b.set(ref('tt_escala', m), { ...e, atualizado: new Date().toISOString(), por: EU.nome });
+    for (const pid of l) b.set(ref('tt_agenda', `${pid}_${m}`), agendaDe(e, pid));
+    await b.commit(); $('#st') && ($('#st').textContent = 'Salvo às ' + new Date().toTimeString().slice(0, 5));
+  } catch (er) { l.forEach(p => sujos.add(p)); $('#st') && ($('#st').textContent = 'Não salvou'); aviso('Não foi possível salvar a escala', msgErro(er)); }
+}
+
+/* ---------- alertas da escala ---------- */
+function alertas(e) {
+  const n = diasNoMes(mes), l = [], diasRuins = new Set(), off = (p, d) => deFolga(e, p.id, d), nomes = ps => ps.map(p => primeiro(p.nome)).join(' e ');
+  for (const p of ativos()) {
+    if (p.funcao === 'outro') continue;
+    const f = Object.values(e.dias?.[p.id] || {}).filter(c => c === 'F').length, ferias = Object.values(e.dias?.[p.id] || {}).some(c => c === 'FE' || c === 'AF');
+    if (f !== 5 && !ferias) l.push(`${curto(p.nome)} tem ${f} ${f === 1 ? 'folga' : 'folgas'} no mês (o combinado são 5).`);
+  }
+  for (let d = 1; d <= n; d++) {
+    const ds = `${dois(d)}/${mes.slice(5)}`, add = t => { l.push(`Dia ${ds}: ${t}`); diasRuins.add(d); };
+    for (const cid of CIDADES) {
+      const t = tecnicosDe(cid).filter(p => p.funcao === 'tecnico'), sol = ativos().filter(p => p.funcao === 'soldador' && p.cidade === cid), aj = ativos().filter(p => p.funcao === 'ajudante' && p.cidade === cid);
+      if (t.length > 1 && t.every(p => off(p, d))) add(`os técnicos de ${cid} (${nomes(t)}) estão todos de folga.`);
+      if (sol.length > 1 && sol.every(p => off(p, d))) add(`os soldadores de ${cid} (${nomes(sol)}) estão todos de folga.`);
+      const ds2 = diaSemana(mes, d);
+      if (aj.length && (ds2 === 0 || ds2 === 6)) { const trab = aj.filter(p => !off(p, d)).length; if (trab < 2) add(`só ${trab} ${trab === 1 ? 'ajudante trabalhando' : 'ajudantes trabalhando'} em ${cid} no ${SEMANA[ds2].toLowerCase()} (mínimo 2).`); }
+    }
+    // O folguista cobre um técnico fixo por dia.
+    for (const fg of ativos().filter(p => p.funcao === 'folguista')) {
+      const fixos = ativos().filter(p => p.funcao === 'fixo' && (fg.cobre || []).includes(p.cidade) && off(p, d));
+      if (fixos.length && off(fg, d)) add(`${primeiro(fg.nome)} (folguista) está de folga e ${nomes(fixos)} também.`);
+      if (fixos.length > 1) add(`${nomes(fixos)} folgam juntos e ${primeiro(fg.nome)} só cobre um.`);
+    }
+  }
+  return { l, diasRuins };
+}
+
+/* ---------- tela: escala de folga ---------- */
+function barraMes(depois) {
+  return h('div', { class: 'barra' }, h('button', { class: 'btn2', type: 'button', 'aria-label': 'Mês anterior', onclick: () => trocarMes(-1, depois) }, '◀'), h('span', { class: 'mes' }, nomeMes(mes).replace(/^./, c => c.toUpperCase())), h('button', { class: 'btn2', type: 'button', 'aria-label': 'Próximo mês', onclick: () => trocarMes(1, depois) }, '▶'), h('small', { id: 'st', style: 'color:var(--medio)' }));
+}
+function trocarMes(n, depois) { if (sujos.size) { clearTimeout(tSalvar); salvar(); } mes = somaMes(mes, n); ouvirMes(); depois(); }
+function ouvirMes() {
+  pararMes(); esc = null; let primeira = true;
+  pararMes = C.F.onSnapshot(ref('tt_escala', mes), s => { if (sujos.size && !primeira) return; esc = { ...vazio(), ...(s.data() || {}) }; primeira = false; desenhar(); }, e => aviso('Não foi possível carregar a escala', msgErro(e)));
+}
+function telaEscala() {
+  const n = diasNoMes(mes), m = $('#vista');
+  if (!esc) return m.replaceChildren(barraMes(telaEscala), h('p', { class: 'dica' }, 'Carregando...'));
+  const ferr = h('div', { class: 'barra ferr' }, h('b', { style: 'font-size:13px' }, 'Marcar:'),
+    [...Object.entries(CODIGOS).map(([k, v]) => [k, v.nome, v.cor, v.txt]), ['CONV', 'Chamar na folga', '#DCFCE7', '#166534'], ['', 'Apagar', '#fff', '#111827']]
+      .map(([k, r, cor, tx]) => h('button', { type: 'button', class: ferramenta === k ? 'sel' : '', style: `background:${cor};color:${tx};border-color:${ferramenta === k ? '' : '#D1D5DB'}`, onclick: () => { ferramenta = k; telaEscala(); } }, r)));
+  const { l: al, diasRuins } = alertas(esc);
+  const cab = h('tr', {}, h('th', { class: 'nome' }, 'Nome'), Array.from({ length: n }, (_, i) => { const d = i + 1, s = diaSemana(mes, d); return h('th', { class: (s === 0 || s === 6 ? 'fds ' : '') + (diasRuins.has(d) ? 'prob' : ''), title: diasRuins.has(d) ? 'Veja os avisos abaixo' : '' }, String(d), h('br'), SEMANA[s][0]); }), h('th', { title: 'Folgas' }, 'F'), h('th', { title: 'Folgas concedidas' }, 'FC'), h('th', { title: 'Férias e afastamentos' }, 'FE'));
+  const linhas = []; let grupo = '';
+  for (const p of ordenar(ativos())) {
+    const g = `${FUNCOES[p.funcao || 'outro']}${p.funcao === 'folguista' ? (p.cobre?.length ? ' · ' + p.cobre.join(', ') : '') : p.cidade ? ' · ' + p.cidade : ''}`;
+    if (g !== grupo) { grupo = g; linhas.push(h('tr', { class: 'grupo' }, h('td', { colspan: n + 4 }, g))); }
+    const dias = esc.dias?.[p.id] || {}, cont = k => Object.values(dias).filter(c => k.includes(c)).length;
+    linhas.push(h('tr', {}, h('td', { class: 'nome', title: `${p.nome} · RE ${p.re || '-'}` }, p.nome),
+      Array.from({ length: n }, (_, i) => {
+        const d = i + 1, c = dias[d], s = diaSemana(mes, d), cv = esc.convocado?.[p.id]?.[d], cb = esc.cobre?.[p.id]?.[d];
+        return h('td', { class: 'cel ' + (s === 0 || s === 6 ? 'fds ' : '') + (cv ? 'conv' : ''), style: c ? `background:${CODIGOS[c].cor};color:${CODIGOS[c].txt}` : '', title: `${p.nome} · dia ${d}${c ? ' · ' + CODIGOS[c].nome : ''}${cv ? ' · chamado na folga' : ''}${cb ? ' · cobre: ' + cb : ''}`,
+          onclick: () => marcar(p.id, d) }, cb || (cv ? '●' : ''));
+      }), h('td', { class: 'tot' + (p.funcao !== 'outro' && cont(['F']) !== 5 && !cont(['FE', 'AF']) ? ' ruim' : '') }, String(cont(['F']))), h('td', { class: 'tot' }, String(cont(['FC']))), h('td', { class: 'tot' }, String(cont(['FE', 'AF'])))));
+  }
+  const imp = h('button', { class: 'btn2', type: 'button', onclick: () => importar() }, 'Importar planilha de folgas');
+  m.replaceChildren(h('div', { class: 'barra', style: 'justify-content:space-between' }, barraMes(telaEscala), imp), ferr,
+    ativos().length ? h('div', { class: 'grade' }, h('table', {}, h('thead', {}, cab), h('tbody', {}, linhas))) : h('div', { class: 'caixa', style: 'padding:20px' }, h('p', { class: 'dica' }, 'Nenhuma pessoa cadastrada. Use "Importar planilha de folgas" para trazer as pessoas e as folgas, ou cadastre em "Pessoas".')),
+    h('div', { class: 'alertas' }, h('b', {}, 'Avisos do mês'), al.length ? h('ul', { style: 'margin:6px 0 0;padding-left:18px' }, al.slice(0, 80).map(t => h('li', {}, t))) : h('p', { class: 'ok', style: 'margin:6px 0 0' }, 'Nenhum problema na escala deste mês.')));
+}
+function marcar(pid, d) {
+  const dias = (esc.dias[pid] ||= {}), conv = (esc.convocado[pid] ||= {});
+  if (ferramenta === 'CONV') { if (!fora(dias[d])) return toast('"Chamar na folga" só vale em dia de folga, férias ou afastamento.'); if (conv[d]) delete conv[d]; else conv[d] = true; }
+  else if (!ferramenta || dias[d] === ferramenta) { delete dias[d]; delete conv[d]; if (esc.cobre?.[pid]) delete esc.cobre[pid][d]; }
+  else dias[d] = ferramenta;
+  marcarSujo(pid); telaEscala();
+}
+
+/* ---------- importação da planilha de folgas ---------- */
+// Lê as cores das células: azul ou vermelho = folga, amarelo = folga concedida, laranja = férias. A letra na célula é quem cobre.
+const BRANCOS = new Set(['FFFFFF', 'BFBFBF', 'D9D9D9', 'F2F2F2', 'A6A6A6', '808080', '000000']);
+const codigoCor = rgb => { rgb = String(rgb || '').slice(-6).toUpperCase(); if (!rgb || BRANCOS.has(rgb)) return ''; if (rgb === 'FFFF00' || rgb === 'FFFF66' || rgb === 'FFFF99') return 'FC'; if (['FFC000', 'F79646', 'FF9900', 'FFC7CE', 'E26B0A', 'FABF8F'].includes(rgb)) return 'FE'; return 'F'; };
+function lerFolgas(wb) {
+  const ws = wb.Sheets[wb.SheetNames.find(n => /ATIV/i.test(n)) || wb.SheetNames[0]], R = XLSX.utils.decode_range(ws['!ref']), cel = (r, c) => ws[XLSX.utils.encode_cell({ r, c })];
+  let linRE = -1; for (let r = R.s.r; r <= Math.min(R.e.r, 10); r++) if (/^RE$/i.test(String(cel(r, 0)?.v ?? '').trim())) { linRE = r; break; }
+  if (linRE < 1) throw { msg: 'Não encontrei a linha com "RE" e "NOME" na planilha.' };
+  const blocos = []; let mAtual = '';
+  for (let c = 2; c <= R.e.c; c++) {
+    const top = cel(linRE - 1, c)?.v; if (top instanceof Date) mAtual = mesDe(top); else if (typeof top === 'number' && top > 30000) { const x = new Date((top - 25569) * 864e5); mAtual = `${x.getUTCFullYear()}-${dois(x.getUTCMonth() + 1)}`; }
+    const d = Number(cel(linRE, c)?.v); if (!mAtual || !(d >= 1 && d <= 31)) continue;
+    let b = blocos[blocos.length - 1]; if (!b || b.mes !== mAtual || (b.cols.length && d <= b.cols[b.cols.length - 1].d)) { b = { mes: mAtual, cols: [], marcas: 0 }; blocos.push(b); }
+    b.cols.push({ d, c });
+  }
+  const linhas = [];
+  for (let r = linRE + 1; r <= R.e.r; r++) {
+    const re = String(cel(r, 0)?.v ?? '').replace(/\D/g, '').replace(/^0+/, ''), nome = String(cel(r, 1)?.v ?? '').replace(/\s+/g, ' ').trim();
+    if (!nome) continue;
+    const corRE = String(cel(r, 0)?.s?.fgColor?.rgb || '').slice(-6).toUpperCase();
+    linhas.push({ r, re, nome, corRE });
+  }
+  for (const b of blocos) for (const ln of linhas) for (const { c } of b.cols) if (codigoCor(cel(ln.r, c)?.s?.fgColor?.rgb)) b.marcas++;
+  return { blocos, linhas, cel };
+}
+function importar() {
+  const arq = h('input', { type: 'file', accept: '.xlsx,.xls', 'aria-label': 'Planilha de folgas' }), corpo = h('div', {}), btnG = h('button', { class: 'btn', type: 'button', hidden: true }, 'Gravar na escala');
+  let lido = null, bloco = null;
+  const ler1 = h('button', { class: 'btn', type: 'button', onclick: () => ocupado(ler1, async () => {
+    if (!arq.files[0]) return aviso('Aviso', 'Escolha a planilha primeiro.');
+    await carregarXLSX(); lido = lerFolgas(XLSX.read(await arq.files[0].arrayBuffer(), { type: 'array', cellStyles: true, cellDates: true }));
+    const doMes = lido.blocos.filter(b => b.mes === mes).sort((a, b) => b.marcas - a.marcas);
+    bloco = doMes[0] || null;
+    const opcoes = [...new Map(lido.blocos.filter(b => b.marcas).map(b => [b.mes, b])).keys()];
+    if (!bloco) { btnG.hidden = true; return corpo.replaceChildren(h('p', { class: 'dica', style: 'color:var(--alerta)' }, `A planilha não tem marcações de ${nomeMes(mes)}. Meses com marcação: ${opcoes.map(nomeMes).join(', ') || 'nenhum'}. Mude o mês na tela da escala e importe de novo.`)); }
+    const cont = { F: 0, FC: 0, FE: 0 }, novos = [];
+    for (const ln of lido.linhas) { if (!achar(ln)) novos.push(ln.nome); for (const { c } of bloco.cols) { const k = codigoCor(lido.cel(ln.r, c)?.s?.fgColor?.rgb); if (k) cont[k]++; } }
+    corpo.replaceChildren(h('p', {}, h('b', {}, `${nomeMes(mes)}: `), `${lido.linhas.length} pessoas · ${cont.F} dias de folga · ${cont.FC} de folga concedida · ${cont.FE} de férias.`),
+      novos.length ? h('p', { class: 'dica' }, `${novos.length} ${novos.length === 1 ? 'pessoa nova será cadastrada' : 'pessoas novas serão cadastradas'}. Depois, complete a função, a cidade e o telefone em "Pessoas".`) : null,
+      h('p', { class: 'dica' }, 'As folgas deste mês que já estiverem no sistema para essas pessoas serão substituídas pelas da planilha.'));
+    btnG.hidden = false;
+  }) }, 'Ler planilha');
+  const achar = ln => [...pessoas.values()].find(p => (ln.re && String(p.re || '').replace(/^0+/, '') === ln.re) || (!ln.re && chave(p.nome) === chave(ln.nome)));
+  btnG.addEventListener('click', () => ocupado(btnG, async () => {
+    if (!online()) return;
+    const b = C.F.writeBatch(C.db), e = esc, novos = [];
+    for (const ln of lido.linhas) {
+      let p = achar(ln);
+      if (!p) {
+        const r2 = C.F.doc(col('tt_pessoas')), funcao = ln.corRE === 'FFFF00' ? 'soldador' : ln.corRE === 'B7DEE8' ? 'ajudante' : 'outro';
+        p = { id: r2.id, re: ln.re, nome: ln.nome.toUpperCase(), funcao, cidade: funcao === 'ajudante' ? 'ARARAQUARA' : '', telefone: '', celular: true, ativo: true, ordem: 99, cobre: [] };
+        const { id, ...dados } = p; b.set(r2, dados); pessoas.set(id, p); novos.push(p);
+      }
+      e.dias[p.id] = {}; e.cobre[p.id] = {}; e.convocado[p.id] = {};
+      for (const { d, c } of bloco.cols) {
+        const x = lido.cel(ln.r, c), k = codigoCor(x?.s?.fgColor?.rgb); if (!k) continue;
+        e.dias[p.id][d] = k; const letra = String(x?.v ?? '').trim(); if (/^[A-Z]{1,3}$/i.test(letra)) e.cobre[p.id][d] = letra.toUpperCase();
+      }
+      sujos.add(p.id);
+    }
+    await b.commit(); await salvar(); d.close(); desenhar();
+    aviso('Planilha importada', `Folgas de ${nomeMes(mes)} gravadas.${novos.length ? `\n\n${novos.length} pessoas novas foram cadastradas. Abra "Pessoas" e complete a função, a cidade, o telefone e se tem celular corporativo.` : ''}`);
+  }));
+  const d = janela('Importar planilha de folgas', '', h('p', { class: 'dica' }, `A planilha é lida pelas cores, do mesmo jeito que você monta hoje: azul ou vermelho = folga, amarelo = folga concedida, laranja = férias. A letra dentro da célula é guardada como "quem cobre". Será importado o mês de ${nomeMes(mes)}.`),
+    h('div', { style: 'margin-bottom:12px' }, arq), ler1, h('div', { style: 'margin-top:12px' }, corpo), h('div', { class: 'linha', style: 'margin-top:12px' }, btnG, btnFechar({ close: () => d.close() })));
+}
+
+/* ---------- tela: plantão ---------- */
+// Revezamento: os técnicos da cidade se alternam uma semana cada, trocando no dia e horário escolhidos. Fixo: o técnico só sai na folga.
+// Quando quem está de plantão folga, cobre o folguista da cidade; se ele não puder, o outro técnico da cidade.
+function gerarPlantao(semSalvar) {
+  const n = diasNoMes(mes), e = esc, ant = anterior || {}, ocupados = {}, falta = [];
+  e.plantao = {};
+  for (const cid of CIDADES) {
+    const conf = cidadeCfg(cid), tecs = tecnicosDe(cid).filter(p => p.funcao === (conf.modo === 'fixo' ? 'fixo' : 'tecnico'));
+    if (!tecs.length) continue;
+    const dias = (e.plantao[cid] = {});
+    let idx = 0;
+    if (conf.modo !== 'fixo') {
+      const ultimo = ant.plantao?.[cid]?.[diasNoMes(somaMes(mes, -1))]?.t, pos = tecs.findIndex(p => p.id === ultimo);
+      idx = pos >= 0 ? pos : 0;
+      if (pos >= 0 && diaSemana(mes, 1) === Number(conf.troca_dia)) idx = (pos + 1) % tecs.length;
+    }
+    for (let d = 1; d <= n; d++) {
+      if (conf.modo !== 'fixo' && d > 1 && diaSemana(mes, d) === Number(conf.troca_dia)) idx = (idx + 1) % tecs.length;
+      const tit = tecs[idx]; let quem = tit.id, cobre = false;
+      if (deFolga(e, tit.id, d)) {
+        cobre = true; quem = '';
+        // A letra marcada na planilha (ex.: V, M, R) indica quem cobre; ela tem preferência.
+        const letra = e.cobre?.[tit.id]?.[d], porLetra = letra ? ativos().filter(p => ['tecnico', 'fixo', 'folguista'].includes(p.funcao) && p.id !== tit.id && chave(p.nome).startsWith(letra)) : [];
+        const opcoes = [...porLetra, ...folguistaDe(cid), ...tecs.filter(p => p.id !== tit.id), ...tecnicosDe(cid).filter(p => !tecs.includes(p))];
+        for (const o of opcoes) if (!deFolga(e, o.id, d) && !(ocupados[d] || []).includes(o.id)) { quem = o.id; if (o.funcao === 'folguista') (ocupados[d] ||= []).push(o.id); break; }
+        if (!quem) falta.push(`${dois(d)}/${mes.slice(5)} em ${cid}`);
+      }
+      dias[d] = { p: quem, t: tit.id, c: cobre };
+    }
+  }
+  if (!semSalvar) { ativos().forEach(p => sujos.add(p.id)); marcarSujo(); }
+  return falta;
+}
+function telaPlantao() {
+  const n = diasNoMes(mes), m = $('#vista');
+  if (!esc) return m.replaceChildren(barraMes(telaPlantao), h('p', { class: 'dica' }, 'Carregando...'));
+  const ger = h('button', { class: 'btn', type: 'button', onclick: () => ocupado(ger, async () => {
+    if (Object.keys(esc.plantao || {}).length && !await aviso('Gerar plantão', 'O plantão deste mês será montado de novo e os ajustes feitos à mão serão perdidos.', [['Gerar de novo', true], ['Cancelar', false]])) return;
+    anterior = (await C.F.getDoc(ref('tt_escala', somaMes(mes, -1)))).data() || {};
+    const falta = gerarPlantao(); telaPlantao();
+    if (falta.length) aviso('Plantão sem cobertura', 'Ninguém disponível para cobrir:\n' + falta.join('\n') + '\n\nClique no dia para escolher alguém.'); else toast('Plantão gerado.');
+  }) }, 'Gerar plantão do mês');
+  const cidades = CIDADES.filter(c => tecnicosDe(c).length);
+  const linhas = cidades.map(cid => { const conf = cidadeCfg(cid), dias = esc.plantao?.[cid] || {};
+    return h('tr', {}, h('td', { class: 'nome', title: conf.modo === 'fixo' ? 'Técnico fixo' : `Revezamento, troca ${SEMANA[conf.troca_dia]} ${conf.troca_hora}` }, cid, h('br'), h('small', { style: 'color:var(--medio)' }, conf.modo === 'fixo' ? 'fixo + folguista' : `revezamento · troca ${SEMANA[conf.troca_dia].toLowerCase()} ${conf.troca_hora}`)),
+      Array.from({ length: n }, (_, i) => { const d = i + 1, x = dias[d], p = pessoas.get(x?.p), s = diaSemana(mes, d), troca = conf.modo !== 'fixo' && s === Number(conf.troca_dia);
+        return h('td', { class: 'cel' + (s === 0 || s === 6 ? ' fds' : ''), style: `font-size:10.5px;font-weight:700;min-width:44px;${x?.c ? 'background:#FDE68A;' : ''}${x && !x.p ? 'background:var(--alerta);color:#fff;' : ''}${troca ? 'border-left:3px solid var(--primaria);' : ''}`, title: `${cid} · dia ${d}${p ? ' · ' + p.nome : ' · sem ninguém'}${x?.c ? ' (cobrindo folga de ' + (pessoas.get(x.t)?.nome || '') + ')' : ''}${troca ? ' · troca às ' + conf.troca_hora : ''}`, onclick: () => escolher(cid, d) }, p ? primeiro(p.nome) : x ? '?' : ''); }));
+  });
+  m.replaceChildren(h('div', { class: 'barra', style: 'justify-content:space-between' }, barraMes(telaPlantao), h('div', { class: 'linha' }, ger, h('button', { class: 'btn2', type: 'button', onclick: escalaSemana }, 'Escala da semana'), h('button', { class: 'btn2', type: 'button', onclick: ajustesPlantao }, 'Ajustes do plantão'))),
+    h('div', { class: 'leg' }, h('span', {}, h('i', { style: 'background:#fff;border:1px solid #D1D5DB' }), 'Plantão do titular'), h('span', {}, h('i', { style: 'background:#FDE68A' }), 'Cobrindo folga'), h('span', {}, h('i', { style: 'background:var(--alerta)' }), 'Sem ninguém'), h('span', {}, h('i', { style: 'background:#fff;border-left:3px solid var(--primaria)' }), 'Dia da troca'), h('span', {}, 'Soldadores e ajudantes ficam de sobreaviso, menos na folga.')),
+    cidades.length ? h('div', { class: 'grade' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { class: 'nome' }, 'Cidade'), Array.from({ length: n }, (_, i) => { const s = diaSemana(mes, i + 1); return h('th', { class: s === 0 || s === 6 ? 'fds' : '' }, String(i + 1), h('br'), SEMANA[s][0]); }))), h('tbody', {}, linhas)))
+      : h('div', { class: 'caixa', style: 'padding:20px' }, h('p', { class: 'dica' }, 'Cadastre os técnicos em "Pessoas", com a função (revezamento ou fixo) e a cidade, para montar o plantão.')));
+}
+function escolher(cid, d) {
+  const x = esc.plantao?.[cid]?.[d] || {}, ops = [...tecnicosDe(cid), ...folguistaDe(cid), ...ativos().filter(p => (p.funcao === 'tecnico' || p.funcao === 'fixo' || p.funcao === 'folguista') && p.cidade !== cid && !(p.cobre || []).includes(cid))];
+  const sel = h('select', { 'aria-label': 'Quem fica de plantão' }, h('option', { value: '' }, 'Ninguém'), [...new Map(ops.map(p => [p.id, p])).values()].map(p => h('option', { value: p.id, selected: p.id === x.p }, `${p.nome}${deFolga(esc, p.id, d) ? ' (de folga)' : ''}`)));
+  const dl = janela(`Plantão de ${cid} · dia ${d}/${mes.slice(5)}`, '', h('label', {}, 'Quem fica de plantão', sel), h('div', { class: 'linha', style: 'margin-top:14px' },
+    h('button', { class: 'btn', type: 'button', onclick: () => { const ant = x.p; (esc.plantao[cid] ||= {})[d] = { p: sel.value, t: x.t || sel.value, c: !!x.t && sel.value !== x.t }; marcarSujo(...[ant, sel.value].filter(Boolean)); dl.close(); telaPlantao(); } }, 'Salvar'), btnFechar({ close: () => dl.close() })));
+}
+function ajustesPlantao() {
+  const linhas = CIDADES.map(c => { const conf = cidadeCfg(c);
+    const modo = h('select', { 'aria-label': 'Modo de ' + c }, [['rev', 'Revezamento semanal'], ['fixo', 'Técnico fixo + folguista']].map(([v, r]) => h('option', { value: v, selected: v === conf.modo }, r)));
+    const dia = h('select', { 'aria-label': 'Dia da troca de ' + c }, SEMANA.map((s, i) => h('option', { value: i, selected: i === Number(conf.troca_dia) }, s)));
+    const hr = h('input', { type: 'time', value: conf.troca_hora, 'aria-label': 'Horário da troca de ' + c, style: 'width:110px' });
+    return { c, modo, dia, hr, el: h('tr', {}, h('td', {}, c), h('td', {}, modo), h('td', {}, dia), h('td', {}, hr)) }; });
+  const salvarB = h('button', { class: 'btn', type: 'button', onclick: () => ocupado(salvarB, async () => { if (!online()) return; const cidades = {}; for (const x of linhas) cidades[x.c] = { modo: x.modo.value, troca_dia: Number(x.dia.value), troca_hora: x.hr.value || '16:00' }; await C.F.setDoc(ref('tt_config', 'geral'), { cidades }, { merge: true }); cfg.cidades = cidades; d.close(); desenhar(); toast('Ajustes salvos. Gere o plantão de novo para aplicar.'); }) }, 'Salvar');
+  const d = janela('Ajustes do plantão', 'xl', h('p', { class: 'dica' }, 'O dia e o horário da troca valem para o revezamento semanal. O folguista de cada cidade é escolhido em "Pessoas" (campo "Cobre as cidades").'),
+    h('div', { class: 'caixa' }, h('table', { class: 'tab' }, h('thead', {}, h('tr', {}, ['Cidade', 'Modo', 'Dia da troca', 'Horário'].map(t => h('th', {}, t)))), h('tbody', {}, linhas.map(x => x.el)))), h('div', { class: 'linha', style: 'margin-top:12px' }, salvarB, btnFechar({ close: () => d.close() })));
+}
+
+
+/* ---------- escala da semana (para o grupo) ---------- */
+const somaDias = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+// Dois primeiros nomes, sem "de/da/dos": José Augusto, Marcos Vinicius.
+const nome2 = n => String(n || '').split(/\s+/).filter(w => !/^(D[AEO]S?|E)$/i.test(w)).slice(0, 2).map(w => w.charAt(0) + w.slice(1).toLowerCase()).join(' ');
+// Junta dias seguidos: 25/12 a 27/12.
+const faixaDatas = ds => { const r = []; for (const d of ds) { const u = r[r.length - 1]; if (u && Math.round((d - u[1]) / 864e5) === 1) u[1] = d; else r.push([d, d]); } const f = d => `${dois(d.getDate())}/${dois(d.getMonth() + 1)}`; return r.map(([a, b]) => +a === +b ? f(a) : `${f(a)} a ${f(b)}`).join(', '); };
+function escalaSemana() {
+  const hoje = new Date(), volta = (hoje.getDay() - 5 + 7) % 7, ini = campo('Semana começando em', { type: 'date', value: isoLocal(somaDias(hoje, -volta)) });
+  const area = h('div', {}), ver = h('button', { class: 'btn', type: 'button' }, 'Montar');
+  ver.addEventListener('click', () => ocupado(ver, async () => {
+    const d0 = new Date(ini.i.value + 'T12:00'), dias = Array.from({ length: 7 }, (_, i) => somaDias(d0, i)), meses = [...new Set(dias.map(d => mesDe(d)))], esc2 = {};
+    for (const m of meses) esc2[m] = m === mes && esc ? esc : { ...vazio(), ...((await C.F.getDoc(ref('tt_escala', m))).data() || {}) };
+    const dd = d => ({ e: esc2[mesDe(d)], n: d.getDate(), rot: `${dois(d.getDate())}/${dois(d.getMonth() + 1)}` });
+    const plant = CIDADES.filter(c => tecnicosDe(c).length).map(cid => {
+      const conta = {}, cob = [];
+      for (const d of dias) { const { e, n } = dd(d), x = e.plantao?.[cid]?.[n]; if (!x) continue; conta[x.t] = (conta[x.t] || 0) + 1; if (x.c) cob.push([d, x.p]); }
+      const tit = Object.entries(conta).sort((a, b) => b[1] - a[1])[0]?.[0];
+      const juntos = {}; for (const [d, p] of cob) (juntos[p] ||= []).push(d);
+      return { cid, tit: tit ? nome2(pessoas.get(tit)?.nome) : '—', cob: Object.entries(juntos).map(([p, ds]) => `${p ? nome2(pessoas.get(p)?.nome) : 'sem ninguém'} cobre ${faixaDatas(ds)}`).join(' · ') };
+    });
+    const folgas = ordenar(ativos()).map(p => { const l = dias.map(d => { const { e, n, rot } = dd(d), c = e.dias?.[p.id]?.[n]; return c ? [rot, c, d] : null; }).filter(Boolean); return l.length ? { p, l } : null; }).filter(Boolean);
+    const fim = dias[6], titulo = `Escala da semana ${dois(d0.getDate())}/${dois(d0.getMonth() + 1)} a ${dois(fim.getDate())}/${dois(fim.getMonth() + 1)}`;
+    const nomeCod = c => ({ F: 'folga', FC: 'folga concedida', FE: 'férias', AF: 'afastamento' }[c]);
+    const texto = `*${titulo}*\n\n*Plantão*\n` + plant.map(x => `• ${x.cid}: ${x.tit}${x.cob ? ` (${x.cob})` : ''}`).join('\n') + `\n\n*Folgas e férias*\n` + (folgas.length ? folgas.map(x => `• ${nome2(x.p.nome)}: ` + Object.entries(x.l.reduce((o, [, c, d]) => ((o[c] ||= []).push(d), o), {})).map(([c, ds]) => c === 'F' ? faixaDatas(ds) : `${nomeCod(c)} ${faixaDatas(ds)}`).join(', ')).join('\n') : 'Ninguém de folga.') + `\n\nTroca de plantão: sexta às 16h.`;
+    // Imagem
+    const W = 900, lh = 30, Hh = 160 + plant.length * lh + 70 + folgas.length * lh + 60, k = 2, c = document.createElement('canvas'); c.width = W * k; c.height = Hh * k;
+    const g = c.getContext('2d'); g.scale(k, k); g.fillStyle = '#fff'; g.fillRect(0, 0, W, Hh);
+    const t = (x, y, s, tx, cor = '#111827', peso = '400', al = 'left') => { g.font = `${peso} ${s}px Arial, sans-serif`; g.fillStyle = cor; g.textAlign = al; g.fillText(tx, x, y); };
+    g.font = '900 24px Arial'; const w1 = g.measureText('TEAM').width, w2 = g.measureText('TRACK ').width; t(30, 46, 24, 'TEAM', '#111827', '900'); t(30 + w1 + 6, 46, 24, 'TRACK ', '#B91C1C', '900'); t(30 + w1 + 6 + w2, 46, 24, 'PRO', '#111827', '900');
+    t(W - 30, 46, 18, titulo, '#111827', '700', 'right'); g.fillStyle = '#B91C1C'; g.fillRect(30, 62, W - 60, 3);
+    let y = 100; t(30, y, 18, 'Plantão', '#B91C1C', '700'); y += 12;
+    g.fillStyle = '#1F2937'; g.fillRect(30, y, W - 60, 28); t(40, y + 19, 13, 'CIDADE', '#fff', '700'); t(270, y + 19, 13, 'PLANTÃO DA SEMANA', '#fff', '700'); t(470, y + 19, 13, 'COBERTURAS', '#fff', '700'); y += 28;
+    plant.forEach((x, i) => { if (i % 2) { g.fillStyle = '#F9FAFB'; g.fillRect(30, y, W - 60, lh); } t(40, y + 20, 14, x.cid, '#111827', '700'); t(270, y + 20, 15, x.tit, '#B91C1C', '700'); t(470, y + 20, 13, x.cob.length > 52 ? x.cob.slice(0, 51) + '…' : x.cob || '—', '#374151'); y += lh; });
+    y += 40; t(30, y, 18, 'Folgas e férias', '#B91C1C', '700'); y += 12;
+    if (!folgas.length) { t(40, y + 22, 14, 'Ninguém de folga nesta semana.', '#374151'); y += lh; }
+    folgas.forEach((x, i) => { if (i % 2) { g.fillStyle = '#F9FAFB'; g.fillRect(30, y, W - 60, lh); } t(40, y + 20, 14, nome2(x.p.nome), '#111827', '700'); let xx = 270;
+      for (const [r, cd] of x.l) { g.fillStyle = CODIGOS[cd].cor; g.fillRect(xx, y + 5, 52, lh - 10); t(xx + 26, y + 20, 12, r, CODIGOS[cd].txt, '700', 'center'); xx += 56; } y += lh; });
+    let lx = 30; y += 30; for (const v of Object.values(CODIGOS)) { g.fillStyle = v.cor; g.fillRect(lx, y - 11, 14, 14); t(lx + 20, y, 13, v.nome, '#374151'); g.font = '400 13px Arial'; lx += 40 + g.measureText(v.nome).width; }
+    t(W - 30, y, 13, 'Troca de plantão: sexta às 16h', '#4B5563', '400', 'right');
+    const zap = h('a', { class: 'btn2', href: `https://wa.me/?text=${encodeURIComponent(texto)}`, target: '_blank', rel: 'noopener', style: 'text-decoration:none;color:inherit' }, 'Abrir WhatsApp com o texto');
+    area.replaceChildren(h('div', { class: 'lw' }, h('img', { style: 'display:block;width:100%;height:auto', src: c.toDataURL('image/png'), alt: titulo }), botoesImagem(c, `Escala_semana_${ini.i.value}.png`, zap)));
+  }));
+  const d = janela('Escala da semana', 'lista', h('p', { class: 'dica' }, 'Plantão de cada cidade e folgas dos 7 dias, para mandar no grupo. No WhatsApp, escolha o grupo e cole a imagem.'), h('div', { class: 'linha', style: 'align-items:end' }, ini.el, ver), h('div', { class: 'lws', style: 'max-height:58vh;overflow:auto;margin-top:12px' }, area), h('div', { class: 'linha', style: 'margin-top:12px' }, btnFechar({ close: () => d.close() })));
+  ver.click();
+}
+
+/* ---------- carga inicial (pessoas, folgas e férias de um arquivo) ---------- */
+function cargaInicial() {
+  const arq = h('input', { type: 'file', accept: '.json', 'aria-label': 'Arquivo de carga inicial' }), info = h('div', {}), btn = h('button', { class: 'btn', type: 'button', hidden: true }, 'Gravar no sistema');
+  let dados = null;
+  arq.addEventListener('change', async () => {
+    try { dados = JSON.parse(await arq.files[0].text()); if (dados.tipo !== 'teamtrack-carga') throw 0; }
+    catch { dados = null; btn.hidden = true; return info.replaceChildren(h('p', { class: 'dica', style: 'color:var(--alerta)' }, 'Este arquivo não é uma carga do TeamTrack.')); }
+    const ms = Object.keys(dados.escalas || {}).sort();
+    info.replaceChildren(h('p', {}, `${dados.pessoas.length} pessoas com função e cidade · folgas e férias de ${ms.map(nomeMes).join(' e ')}. O plantão desses meses será montado automaticamente.`), h('p', { class: 'dica' }, 'Pessoas com a mesma RE são atualizadas. As escalas desses meses são substituídas.'));
+    btn.hidden = false;
+  });
+  btn.addEventListener('click', () => ocupado(btn, async () => {
+    if (!online()) return;
+    const porRE = new Map([...pessoas.values()].map(p => [String(p.re || ''), p])), b1 = C.F.writeBatch(C.db), idDe = {};
+    for (const x of dados.pessoas) {
+      const ex = porRE.get(String(x.re)), dadosP = { re: x.re, nome: x.nome, funcao: x.funcao, cidade: x.cidade, ordem: x.ordem || 99, cobre: x.cobre || [], celular: x.celular !== false, ativo: x.ativo !== false, telefone: ex?.telefone || x.telefone || '' };
+      const r = ex ? ref('tt_pessoas', ex.id) : C.F.doc(col('tt_pessoas'));
+      b1.set(r, dadosP, { merge: true }); idDe[x.re] = r.id; pessoas.set(r.id, { id: r.id, ...(ex || {}), ...dadosP });
+    }
+    await b1.commit();
+    const guardaMes = mes, guardaEsc = esc, guardaAnt = anterior; let falta = [];
+    try {
+      const ms = Object.keys(dados.escalas).sort();
+      anterior = (await C.F.getDoc(ref('tt_escala', somaMes(ms[0], -1)))).data() || {};
+      for (const m of ms) {
+        const src = dados.escalas[m], e = vazio();
+        for (const k of ['dias', 'cobre', 'convocado']) for (const [re, v] of Object.entries(src[k] || {})) if (idDe[re]) e[k][idDe[re]] = v;
+        mes = m; esc = e; falta = falta.concat(gerarPlantao(true));
+        const b = C.F.writeBatch(C.db); b.set(ref('tt_escala', m), { ...e, atualizado: new Date().toISOString(), por: EU.nome });
+        for (const p of ativos()) b.set(ref('tt_agenda', `${p.id}_${m}`), agendaDe(e, p.id, m));
+        await b.commit(); anterior = e;
+      }
+    } finally { mes = guardaMes; esc = guardaEsc; anterior = guardaAnt; }
+    d.close(); ouvirMes(); desenhar();
+    aviso('Carga concluída', `Pessoas, folgas, férias e plantão gravados.${falta.length ? `\n\nPlantão sem cobertura em ${falta.length} ${falta.length === 1 ? 'dia' : 'dias'}: confira na tela Plantão.` : ''}\n\nAgora complete o WhatsApp de cada pessoa e corrija o plantão onde precisar.`);
+  }));
+  const d = janela('Carga inicial', '', h('p', { class: 'dica' }, 'Escolha o arquivo de carga inicial (TeamTrack-carga-inicial.json). Ele traz as pessoas com função e cidade e as folgas e férias da planilha.'), arq, h('div', { style: 'margin-top:12px' }, info), h('div', { class: 'linha', style: 'margin-top:12px' }, btn, btnFechar({ close: () => d.close() })));
+}
+
+/* ---------- tela: envio individual ---------- */
+function resumo(p, e) {
+  const n = diasNoMes(mes), dias = e.dias?.[p.id] || {}, grupos = k => { const ds = Object.keys(dias).filter(d => dias[d] === k).map(Number).sort((a, b) => a - b); return faixas(ds); };
+  const pl = []; for (let d = 1; d <= n; d++) for (const [c, x] of Object.entries(e.plantao || {})) if (x?.[d]?.p === p.id) pl.push(d);
+  return { folgas: grupos('F'), conc: grupos('FC'), ferias: grupos('FE'), afast: grupos('AF'), plantao: faixas(pl) };
+}
+const faixas = ds => { const r = []; for (const d of ds) { const u = r[r.length - 1]; if (u && d === u[1] + 1) u[1] = d; else r.push([d, d]); } return r.map(([a, b]) => a === b ? String(a) : `${a} a ${b}`).join(', '); };
+function textoZap(p, e) {
+  const r = resumo(p, e);
+  return `Olá ${primeiro(p.nome)}, segue a sua escala de ${nomeMes(mes)}:\n` + [r.folgas && `• Folgas: ${r.folgas}`, r.conc && `• Folga concedida: ${r.conc}`, r.ferias && `• Férias: ${r.ferias}`, r.afast && `• Afastamento: ${r.afast}`, r.plantao && `• Plantão: ${r.plantao}`].filter(Boolean).join('\n') + '\n\nQualquer dúvida, fale com a coordenação.';
+}
+function imagemPessoa(p, e) {
+  const n = diasNoMes(mes), W = 900, celH = 96, prim = diaSemana(mes, 1), semanas = Math.ceil((prim + n) / 7), top = 190, Hh = top + 40 + semanas * celH + 150, k = 2, c = document.createElement('canvas');
+  c.width = W * k; c.height = Hh * k; const g = c.getContext('2d'); g.scale(k, k); g.fillStyle = '#fff'; g.fillRect(0, 0, W, Hh);
+  const t = (x, y, s, txt, cor = '#111827', peso = '400', al = 'left') => { g.font = `${peso} ${s}px Arial, sans-serif`; g.fillStyle = cor; g.textAlign = al; g.fillText(txt, x, y); };
+  g.font = '900 26px Arial'; const w1 = g.measureText('TEAM').width, w2 = g.measureText('TRACK ').width; t(30, 50, 26, 'TEAM', '#111827', '900'); t(30 + w1 + 6, 50, 26, 'TRACK ', '#B91C1C', '900'); t(30 + w1 + 6 + w2, 50, 26, 'PRO', '#111827', '900');
+  t(W - 30, 48, 20, `Escala de ${nomeMes(mes)}`, '#111827', '700', 'right'); g.fillStyle = '#B91C1C'; g.fillRect(30, 66, W - 60, 4);
+  t(30, 110, 26, p.nome, '#111827', '700'); t(30, 142, 18, `${FUNCOES[p.funcao || 'outro']}${p.cidade ? ' · ' + p.cidade : ''}${p.re ? ' · RE ' + p.re : ''}`, '#4B5563');
+  const cw = (W - 60) / 7; SEMANA.forEach((s, i) => { g.fillStyle = '#1F2937'; g.fillRect(30 + i * cw, top - 30, cw - 2, 30); t(30 + i * cw + cw / 2, top - 9, 15, s, '#fff', '700', 'center'); });
+  for (let d = 1; d <= n; d++) {
+    const pos = prim + d - 1, x = 30 + (pos % 7) * cw, y = top + 4 + Math.floor(pos / 7) * celH, cd = e.dias?.[p.id]?.[d], conv = e.convocado?.[p.id]?.[d];
+    let pl = null; for (const [cid, xx] of Object.entries(e.plantao || {})) if (xx?.[d]?.p === p.id) pl = { cid, cobre: xx[d].c };
+    g.fillStyle = cd ? CODIGOS[cd].cor : '#F9FAFB'; g.fillRect(x, y, cw - 2, celH - 4);
+    if (pl) { g.strokeStyle = '#B91C1C'; g.lineWidth = 4; g.strokeRect(x + 2, y + 2, cw - 6, celH - 8); }
+    const tc = cd ? CODIGOS[cd].txt : '#111827'; t(x + 10, y + 28, 22, String(d), tc, '700');
+    const rot = cd ? (conv ? 'CHAMADO' : CODIGOS[cd].nome.toUpperCase().replace('FOLGA CONCEDIDA', 'CONCEDIDA')) : pl ? (pl.cobre ? 'COBRE' : 'PLANTÃO') : '';
+    if (rot) t(x + (cw - 2) / 2, y + 62, 13, rot, cd ? tc : '#B91C1C', '700', 'center');
+    if (pl && pl.cobre) t(x + (cw - 2) / 2, y + 80, 11, pl.cid.length > 13 ? pl.cid.slice(0, 12) + '.' : pl.cid, '#B91C1C', '400', 'center');
+  }
+  const r = resumo(p, e); let yy = top + 30 + semanas * celH;
+  for (const [rot, v] of [['Folgas', r.folgas], ['Folga concedida', r.conc], ['Férias', r.ferias], ['Plantão', r.plantao]]) if (v) { t(30, yy, 17, `${rot}: `, '#111827', '700'); g.font = '700 17px Arial'; t(30 + g.measureText(`${rot}: `).width, yy, 17, v, '#111827'); yy += 28; }
+  const conf = cidadeCfg(p.cidade || '');
+  if (r.plantao && conf.modo !== 'fixo') t(30, yy + 4, 14, `Troca de plantão: ${SEMANA[conf.troca_dia].toLowerCase()} às ${conf.troca_hora}.`, '#4B5563');
+  return c;
+}
+function imagemCidade(cid, e) {
+  const n = diasNoMes(mes), lista = ordenar(ativos().filter(p => p.cidade === cid || (p.funcao === 'folguista' && (p.cobre || []).includes(cid)))), nomeW = 230, cw = 26, W = nomeW + n * cw + 60, top = 120, lh = 30, Hh = top + 34 + lista.length * lh + 90, k = 2, c = document.createElement('canvas');
+  c.width = W * k; c.height = Hh * k; const g = c.getContext('2d'); g.scale(k, k); g.fillStyle = '#fff'; g.fillRect(0, 0, W, Hh);
+  const t = (x, y, s, txt, cor = '#111827', peso = '400', al = 'left') => { g.font = `${peso} ${s}px Arial, sans-serif`; g.fillStyle = cor; g.textAlign = al; g.fillText(txt, x, y); };
+  t(30, 46, 24, 'TEAMTRACK PRO', '#B91C1C', '900'); t(W - 30, 46, 18, `${cid} · ${nomeMes(mes)}`, '#111827', '700', 'right'); g.fillStyle = '#B91C1C'; g.fillRect(30, 62, W - 60, 3);
+  for (let d = 1; d <= n; d++) { const x = 30 + nomeW + (d - 1) * cw, s = diaSemana(mes, d); g.fillStyle = s === 0 || s === 6 ? '#9CA3AF' : '#1F2937'; g.fillRect(x, top - 34, cw - 1, 34); t(x + cw / 2, top - 19, 11, String(d), '#fff', '700', 'center'); t(x + cw / 2, top - 6, 9, SEMANA[s][0], '#fff', '400', 'center'); }
+  lista.forEach((p, i) => { const y = top + i * lh; if (i % 2) { g.fillStyle = '#F9FAFB'; g.fillRect(30, y, W - 60, lh); }
+    t(36, y + 20, 13, curto(p.nome), '#111827', '700');
+    for (let d = 1; d <= n; d++) { const x = 30 + nomeW + (d - 1) * cw, cd = e.dias?.[p.id]?.[d]; let pl = false; for (const xx of Object.values(e.plantao || {})) if (xx?.[d]?.p === p.id) pl = true;
+      if (cd) { g.fillStyle = CODIGOS[cd].cor; g.fillRect(x, y + 2, cw - 1, lh - 4); } if (pl) t(x + cw / 2, y + 20, 12, 'P', cd ? CODIGOS[cd].txt : '#B91C1C', '900', 'center'); }
+    g.fillStyle = '#E5E7EB'; g.fillRect(30, y + lh - 1, W - 60, 1); });
+  let x = 30; const ly = top + lista.length * lh + 40;
+  for (const [k2, v] of Object.entries(CODIGOS)) { g.fillStyle = v.cor; g.fillRect(x, ly - 12, 14, 14); t(x + 20, ly, 13, v.nome, '#374151'); g.font = '400 13px Arial'; x += 40 + g.measureText(v.nome).width; }
+  t(x, ly, 13, 'P = plantão', '#B91C1C', '700');
+  return c;
+}
+function telaEnvio() {
+  const m = $('#vista'); if (!esc) return m.replaceChildren(barraMes(telaEnvio), h('p', { class: 'dica' }, 'Carregando...'));
+  const cidades = CIDADES.filter(c => ativos().some(p => p.cidade === c));
+  const selC = h('select', { 'aria-label': 'Cidade' }, cidades.map(c => h('option', { value: c }, c)));
+  const verCidade = h('button', { class: 'btn2', type: 'button', onclick: () => { const c = imagemCidade(selC.value, esc); mostrarImagem(`Escala de ${selC.value}`, c, `Escala_${semAcento(selC.value).replace(/\W+/g, '_')}_${mes}.png`); } }, 'Ver escala da cidade');
+  const linhas = ordenar(ativos()).map(p => { const num = numeroZap(p.telefone);
+    return h('tr', {}, h('td', {}, p.nome), h('td', {}, FUNCOES[p.funcao || 'outro']), h('td', {}, p.cidade || '-'), h('td', {}, num ? mostraZap(num) : h('span', { style: 'color:var(--alerta)' }, 'sem telefone')),
+      h('td', {}, h('button', { class: 'btn2', type: 'button', onclick: () => enviarPessoa(p) }, 'Ver e enviar'))); });
+  m.replaceChildren(h('div', { class: 'barra', style: 'justify-content:space-between' }, barraMes(telaEnvio), h('div', { class: 'linha', style: 'align-items:center' }, selC, verCidade)),
+    h('p', { class: 'dica', style: 'margin:0' }, 'Cada pessoa recebe a imagem da escala do mês dela. No computador: "Copiar imagem" e depois "Abrir conversa" (o WhatsApp abre com o texto pronto; cole a imagem com Ctrl + V). No celular: "Enviar imagem".'),
+    h('div', { class: 'caixa' }, h('table', { class: 'tab' }, h('thead', {}, h('tr', {}, ['Nome', 'Função', 'Cidade', 'WhatsApp', ''].map(t => h('th', {}, t)))), h('tbody', {}, linhas))));
+}
+const numeroZap = t => { let n = String(t || '').replace(/\D/g, '').replace(/^0+/, ''); if (n.length === 10 || n.length === 11) n = '55' + n; return /^55[1-9]\d{9,10}$/.test(n) ? n : ''; };
+const mostraZap = n => n.replace(/^55(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3');
+function enviarPessoa(p) {
+  const c = imagemPessoa(p, esc), num = numeroZap(p.telefone);
+  const zap = num ? h('a', { class: 'btn2', href: `https://wa.me/${num}?text=${encodeURIComponent(textoZap(p, esc))}`, target: '_blank', rel: 'noopener', style: 'text-decoration:none;color:inherit' }, 'Abrir conversa') : h('span', { class: 'dica', style: 'margin:0' }, 'Cadastre o telefone em "Pessoas" para abrir a conversa.');
+  mostrarImagem(`Escala de ${curto(p.nome)}`, c, `Escala_${semAcento(primeiro(p.nome))}_${mes}.png`, zap);
+}
+function mostrarImagem(titulo, c, nome, extra) {
+  const d = janela(titulo, 'lista', h('div', { class: 'lws', style: 'max-height:62vh;overflow:auto' }, h('div', { class: 'lw' }, h('img', { style: 'display:block;width:100%;height:auto', src: c.toDataURL('image/png'), alt: titulo }), botoesImagem(c, nome, extra))), h('div', { class: 'linha', style: 'margin-top:12px' }, btnFechar({ close: () => d.close() })));
+}
+
+/* ---------- tela: pessoas ---------- */
+function telaPessoas() {
+  const linhas = ordenar([...pessoas.values()]).map(p => h('tr', { style: p.ativo === false ? 'opacity:.5' : '' }, h('td', {}, p.re || '-'), h('td', {}, p.nome), h('td', {}, FUNCOES[p.funcao || 'outro']), h('td', {}, p.funcao === 'folguista' ? (p.cobre || []).join(', ') || '-' : p.cidade || '-'),
+    h('td', {}, p.telefone ? mostraZap(numeroZap(p.telefone)) || p.telefone : '-'), h('td', {}, p.celular ? (p.ativado_em ? `Ativado em ${br(p.ativado_em)}` : 'Não ativado') : 'Sem celular'),
+    h('td', {}, h('div', { class: 'linha' }, h('button', { class: 'btn2', type: 'button', onclick: () => editar(p) }, 'Editar'), p.celular && p.ativo !== false ? h('button', { class: 'btn2', type: 'button', onclick: () => ativarCelular(p) }, 'Ativar celular') : null))));
+  $('#vista').replaceChildren(h('div', { class: 'barra', style: 'justify-content:space-between' }, h('b', {}, `${ativos().length} pessoas ativas`), h('div', { class: 'linha' }, h('button', { class: 'btn2', type: 'button', onclick: cargaInicial }, 'Carga inicial (arquivo)'), h('button', { class: 'btn', type: 'button', onclick: () => editar({}) }, 'Nova pessoa'))),
+    h('div', { class: 'caixa' }, h('table', { class: 'tab' }, h('thead', {}, h('tr', {}, ['RE', 'Nome', 'Função', 'Cidade / cobre', 'WhatsApp', 'Celular corporativo', ''].map(t => h('th', {}, t)))), h('tbody', {}, linhas.length ? linhas : h('tr', {}, h('td', { colspan: 7, style: 'padding:20px;color:var(--medio)' }, 'Ninguém cadastrado. Use "Importar planilha de folgas" na tela Escala ou "Nova pessoa".'))))));
+}
+function editar(p) {
+  const re = campo('RE', { value: p.re || '' }), nome = campo('Nome', { value: p.nome || '', required: true }), fn = campo('Função', { opcoes: Object.entries(FUNCOES), value: p.funcao || 'tecnico' });
+  const cid = campo('Cidade', { opcoes: [['', 'Escolha...'], ...CIDADES.map(c => [c, c])], value: p.cidade || '' }), tel = campo('WhatsApp (com DDD)', { type: 'tel', value: p.telefone || '', placeholder: '(16) 99999-9999' });
+  const ordem = campo('Ordem no revezamento (1 começa)', { type: 'number', min: 1, value: p.ordem && p.ordem < 99 ? p.ordem : '' });
+  const chk = (r, v) => { const i = h('input', { type: 'checkbox', checked: !!v, style: 'width:18px;height:18px;display:inline-block;margin:0 8px 0 0;vertical-align:middle' }); return { i, el: h('label', { style: 'font-size:14px;color:var(--texto)' }, i, r) }; };
+  const cel = chk('Tem celular corporativo (usa o rastreamento)', p.celular !== false), at = chk('Ativo', p.ativo !== false);
+  const cobre = CIDADES.map(c => chk(c, (p.cobre || []).includes(c))), boxCobre = h('div', { class: 'cheia' }, h('b', { style: 'font-size:13px' }, 'Cobre as cidades (folguista)'), h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px' }, cobre.map(x => x.el)));
+  const ver = () => { boxCobre.hidden = fn.i.value !== 'folguista'; ordem.el.hidden = fn.i.value !== 'tecnico'; }; fn.i.addEventListener('change', ver); ver();
+  const btn = h('button', { class: 'btn' }, 'Salvar');
+  const d = janela(p.id ? 'Editar pessoa' : 'Nova pessoa', '', h('form', { onsubmit: e => { e.preventDefault(); ocupado(btn, async () => {
+    if (!online()) return;
+    const dados = { re: re.i.value.replace(/\D/g, '').replace(/^0+/, ''), nome: nome.i.value.trim().toUpperCase(), funcao: fn.i.value, cidade: cid.i.value, telefone: tel.i.value.trim(), celular: cel.i.checked, ativo: at.i.checked, ordem: Number(ordem.i.value) || 99, cobre: fn.i.value === 'folguista' ? CIDADES.filter((c, i) => cobre[i].i.checked) : [] };
+    if (dados.telefone && !numeroZap(dados.telefone)) return aviso('Telefone inválido', 'Digite o número com DDD, por exemplo (16) 99999-9999.');
+    if (p.id) await C.F.updateDoc(ref('tt_pessoas', p.id), dados); else await C.F.addDoc(col('tt_pessoas'), { ...dados, criado_em: new Date().toISOString() });
+    d.close(); toast('Pessoa salva.');
+  }); } }, h('div', { class: 'g' }, re.el, nome.el, fn.el, cid.el, tel.el, ordem.el, boxCobre, h('div', { class: 'cheia' }, cel.el, at.el)), h('div', { class: 'linha' }, btn, btnFechar({ close: () => d.close() }))));
+}
+// Ativação: cria um login só para o celular e um código de 6 números que vale 30 minutos.
+async function ativarCelular(p) {
+  if (!online()) return;
+  if (!await aviso('Ativar celular', `Vou gerar um código para ligar o celular de ${curto(p.nome)} ao TeamTrack. Se ele já tinha um celular ativado, o antigo para de enviar.`, [['Gerar código', true], ['Cancelar', false]])) return;
+  const cod = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)), senha = [...crypto.getRandomValues(new Uint8Array(18))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const email = `cel.${p.id.toLowerCase()}.${Date.now()}@${C.config.projectId}.firebaseapp.com`;
+  try {
+    const uid = await criarLogin(email, senha), antigos = (await C.F.getDocs(C.F.query(col('tt_dispositivos'), C.F.where('pessoa', '==', p.id)))).docs;
+    const b = C.F.writeBatch(C.db);
+    for (const a of antigos) b.update(a.ref, { ativo: false });
+    b.set(ref('tt_dispositivos', uid), { pessoa: p.id, nome: p.nome, ativo: true, criado_em: new Date().toISOString(), por: EU.nome });
+    b.set(ref('tt_ativacoes', cod), { email, senha, pessoa: p.id, nome: p.nome, uid, projeto: C.config.projectId, expira: C.F.Timestamp.fromDate(new Date(Date.now() + 30 * 6e4)) });
+    b.update(ref('tt_pessoas', p.id), { ativado_em: new Date().toISOString() });
+    await b.commit();
+  } catch (e) { return aviso('Não foi possível gerar o código', msgErro(e)); }
+  const link = new URL('tecnico.html', location.href).href;
+  const d = janela(`Código de ativação · ${curto(p.nome)}`, '', h('div', { class: 'codigo', 'aria-label': 'Código ' + cod.split('').join(' ') }, cod), h('p', { class: 'dica', style: 'text-align:center' }, 'Vale por 30 minutos e só uma vez.'),
+    h('ol', { style: 'line-height:1.7;padding-left:20px' }, h('li', {}, 'No celular do técnico, abra: ', h('a', { href: link, target: '_blank', rel: 'noopener' }, link)), h('li', {}, 'Digite o código acima e toque em "Ativar".'), h('li', {}, 'Permita a localização. Para ter o ícone, use "Adicionar à tela inicial" no menu do navegador.')),
+    h('div', { class: 'linha' }, h('button', { class: 'btn2', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(`TeamTrack: código de ativação ${cod} (vale 30 minutos).\nAbra no celular: ${link}`); toast('Copiado.'); } catch { } } }, 'Copiar para mandar no WhatsApp'), btnFechar({ close: () => d.close() })));
+}
+
+/* ---------- tela: mapa ---------- */
+const chaveHora = d => `${d.getFullYear()}${dois(d.getMonth() + 1)}${dois(d.getDate())}${dois(d.getHours())}`;
+let mapa = null, camadaVivo = null, camadaRota = null, ultimas = {};
+function statusDe(p) {
+  const hoje = new Date(), d = hoje.getDate();
+  if (escHoje && deFolga(escHoje, p.id, d)) return { cor: 'azul', txt: CODIGOS[escHoje.dias[p.id][d]].nome };
+  if (!p.ativado_em) return { cor: 'cinza', txt: 'Celular não ativado' };
+  const u = ultimas[p.id]; if (!u) return { cor: 'vermelho', txt: 'Sem envio nas últimas 12 horas' };
+  const min = Math.round((Date.now() - new Date(u.t)) / 6e4);
+  return min <= 15 ? { cor: 'verde', txt: `Agora (há ${min} min)` } : min <= 120 ? { cor: 'amarelo', txt: `Último envio há ${min} min` } : { cor: 'vermelho', txt: `Sem envio há ${Math.floor(min / 60)} h` };
+}
+async function telaMapa() {
+  const m = $('#vista'), lista = h('div', { class: 'lista-p' }), selP = h('select', { 'aria-label': 'Pessoa' }, ordenar(ativos().filter(p => p.celular)).map(p => h('option', { value: p.id }, p.nome))), data = h('input', { type: 'date', value: isoLocal(), 'aria-label': 'Data', style: 'width:150px' }), info = h('p', { class: 'dica', style: 'margin:0' }), faixa = h('div', {});
+  const ver = h('button', { class: 'btn', type: 'button', onclick: () => ocupado(ver, () => trajeto(selP.value, data.value, info)) }, 'Ver trajeto do dia');
+  m.replaceChildren(faixa, h('div', { class: 'barra' }, selP, data, ver, h('button', { class: 'btn2', type: 'button', onclick: () => { camadaRota?.clearLayers(); info.textContent = ''; } }, 'Limpar trajeto'), h('button', { class: 'btn2', type: 'button', onclick: arquivar }, 'Arquivar histórico'), info),
+    h('div', { class: 'mapa' }, lista, h('div', { id: 'mapa' })));
+  try { await carregarLeaflet(); } catch { return $('#mapa').replaceChildren(h('p', { class: 'dica', style: 'padding:20px' }, 'Não foi possível carregar o mapa. Confira a internet.')); }
+  mapa = L.map('mapa').setView([-21.8, -48.8], 7);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa);
+  camadaVivo = L.layerGroup().addTo(mapa); camadaRota = L.layerGroup().addTo(mapa);
+  const desenharVivo = () => {
+    camadaVivo.clearLayers(); const pts = [];
+    const ps = ordenar(ativos().filter(p => p.celular));
+    lista.replaceChildren(...(ps.length ? ps.map(p => { const s = statusDe(p), u = ultimas[p.id];
+      if (u && s.cor !== 'azul') { const mk = L.circleMarker([u.la, u.lo], { radius: 9, color: '#fff', weight: 2, fillColor: { verde: '#16A34A', amarelo: '#F59E0B', vermelho: '#DC2626', cinza: '#9CA3AF' }[s.cor], fillOpacity: 1 }).bindTooltip(primeiro(p.nome), { permanent: true, direction: 'right', offset: [8, 0] }).bindPopup(`<b>${p.nome.replace(/</g, '')}</b><br>${hora(u.t)} · ${br(isoLocal(new Date(u.t)))}${u.ba != null ? '<br>Bateria ' + u.ba + '%' : ''}${u.pr ? '<br>Precisão ' + Math.round(u.pr) + ' m' : ''}`); camadaVivo.addLayer(mk); pts.push([u.la, u.lo]); }
+      return h('button', { type: 'button', onclick: () => { if (u) mapa.setView([u.la, u.lo], 15); selP.value = p.id; } }, h('span', {}, p.nome, h('small', {}, `${p.cidade || FUNCOES[p.funcao]} · ${s.txt}`)), h('span', { class: 'pt ' + s.cor })); }) : [h('p', { class: 'dica', style: 'padding:12px' }, 'Ninguém com celular corporativo cadastrado.')]));
+    if (pts.length && !mapa._ajustou) { mapa.fitBounds(pts, { padding: [40, 40], maxZoom: 13 }); mapa._ajustou = true; }
+  };
+  pararMapa();
+  const p1 = C.F.onSnapshot(C.F.query(col('tt_rotas'), C.F.where('hora', '>=', chaveHora(new Date(Date.now() - 12 * 36e5)))), s => {
+    ultimas = {}; for (const d of s.docs) { const x = d.data(), u = x.ultima; if (u && (!ultimas[x.pessoa] || u.t > ultimas[x.pessoa].t)) ultimas[x.pessoa] = u; } desenharVivo();
+  }, e => info.textContent = msgErro(e));
+  const t = setInterval(desenharVivo, 60000);
+  pararMapa = () => { p1(); clearInterval(t); };
+  // Lembrete dos 90 dias.
+  try { const v = await C.F.getDocs(C.F.query(col('tt_rotas'), C.F.orderBy('dia'), C.F.limit(1))); const dia = v.docs[0]?.data().dia; if (dia && (Date.now() - new Date(dia + 'T12:00')) / 864e5 > 90) faixa.replaceChildren(h('div', { class: 'aviso-faixa' }, `Há localizações guardadas desde ${br(dia)}, mais de 90 dias. Use "Arquivar histórico" para baixar e liberar espaço.`)); } catch { }
+}
+async function trajeto(pid, dia, info) {
+  const docs = ler(await C.F.getDocs(C.F.query(col('tt_rotas'), C.F.where('pessoa', '==', pid), C.F.where('dia', '==', dia))));
+  const pts = docs.flatMap(d => d.pontos || []).sort((a, b) => a.t.localeCompare(b.t)); camadaRota.clearLayers();
+  if (!pts.length) { info.textContent = `Nenhuma localização de ${curto(pessoas.get(pid)?.nome)} em ${br(dia)}.`; return; }
+  const ll = pts.map(p => [p.la, p.lo]); camadaRota.addLayer(L.polyline(ll, { color: '#B91C1C', weight: 4, opacity: .8 }));
+  pts.forEach((p, i) => camadaRota.addLayer(L.circleMarker([p.la, p.lo], { radius: i === 0 || i === pts.length - 1 ? 7 : 4, color: '#B91C1C', fillColor: i === pts.length - 1 ? '#B91C1C' : '#fff', fillOpacity: 1, weight: 2 }).bindPopup(`${hora(p.t)}${p.ba != null ? ' · bateria ' + p.ba + '%' : ''}`)));
+  mapa.fitBounds(ll, { padding: [40, 40] }); info.textContent = `${pts.length} pontos · de ${hora(pts[0].t)} a ${hora(pts[pts.length - 1].t)}.`;
+}
+function arquivar() {
+  const lim = new Date(); lim.setDate(lim.getDate() - 90);
+  const ate = campo('Arquivar o que for anterior a', { type: 'date', value: isoLocal(lim) }), btn = h('button', { class: 'btn', type: 'button' }, 'Baixar e apagar do Firebase');
+  btn.addEventListener('click', () => ocupado(btn, async () => {
+    if (!online()) return; const docs = (await C.F.getDocs(C.F.query(col('tt_rotas'), C.F.where('dia', '<', ate.i.value)))).docs;
+    if (!docs.length) return aviso('Nada para arquivar', `Não há localizações antes de ${br(ate.i.value)}.`);
+    await carregarXLSX(); const linhas = [];
+    for (const d of docs) { const x = d.data(), p = pessoas.get(x.pessoa); for (const pt of x.pontos || []) linhas.push([p?.nome || x.pessoa, p?.re || '', br(isoLocal(new Date(pt.t))), hora(pt.t), pt.la, pt.lo, pt.pr ? Math.round(pt.pr) : '', pt.ba ?? '', `https://maps.google.com/?q=${pt.la},${pt.lo}`]); }
+    linhas.sort((a, b) => String(a[0]).localeCompare(String(b[0])) || a[2].split('/').reverse().join().localeCompare(b[2].split('/').reverse().join()) || a[3].localeCompare(b[3]));
+    const ws = XLSX.utils.aoa_to_sheet([['NOME', 'RE', 'DATA', 'HORA', 'LATITUDE', 'LONGITUDE', 'PRECISÃO (m)', 'BATERIA (%)', 'MAPA'], ...linhas]); ws['!cols'] = [34, 8, 11, 7, 12, 12, 12, 11, 44].map(wch => ({ wch }));
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Localizações'); XLSX.writeFile(wb, `TeamTrack_localizacoes_ate_${ate.i.value}.xlsx`);
+    if (!await aviso('Planilha baixada', `${linhas.length} localizações foram salvas na pasta Downloads. Confira se o arquivo abriu antes de apagar.\n\nApagar essas localizações do Firebase agora?`, [['Apagar do Firebase', true], ['Ainda não', false]])) return;
+    for (let i = 0; i < docs.length; i += 450) { const b = C.F.writeBatch(C.db); docs.slice(i, i + 450).forEach(d => b.delete(d.ref)); await b.commit(); }
+    d.close(); toast('Histórico arquivado e espaço liberado.');
+  }));
+  const d = janela('Arquivar histórico de localização', '', h('p', { class: 'dica' }, 'Baixa uma planilha com as localizações antigas para guardar no computador e depois apaga essas localizações do Firebase, liberando espaço.'), ate.el, h('div', { class: 'linha', style: 'margin-top:14px' }, btn, btnFechar({ close: () => d.close() })));
+}
+
+/* ---------- acessos da coordenação ---------- */
+function telaAcessos() {
+  const nome = campo('Nome', { required: true }), email = campo('E-mail', { type: 'email', required: true }), senha = campo('Senha inicial (mínimo 6)', { type: 'password', minLength: 6, required: true, autocomplete: 'new-password' });
+  const btn = h('button', { class: 'btn' }, 'Criar acesso'), lista = h('div', {});
+  const d = janela('Acessos da coordenação', 'grande', h('p', { class: 'dica' }, 'Quem entra no painel do computador. Só o dono pode criar ou bloquear. Os técnicos não precisam de acesso: o celular é ligado pelo código de ativação.'),
+    h('form', { onsubmit: e => { e.preventDefault(); ocupado(btn, async () => { if (!online()) return; const uid = await criarLogin(email.i.value.trim().toLowerCase(), senha.i.value); await C.F.setDoc(ref('tt_usuarios', uid), { nome: nome.i.value.trim(), email: email.i.value.trim().toLowerCase(), ativo: true, criado_em: new Date().toISOString() }); aviso('Acesso criado', `${nome.i.value.trim()} já pode entrar com o e-mail ${email.i.value.trim()}.`); for (const x of [nome, email, senha]) x.i.value = ''; }); } },
+      h('div', { class: 'g' }, nome.el, email.el, senha.el), h('div', { class: 'linha' }, btn, btnFechar({ close: () => d.close() }))), h('h2', { style: 'font-size:15px;color:var(--primaria)' }, 'Acessos criados'), lista);
+  const parar = C.F.onSnapshot(col('tt_usuarios'), s => lista.replaceChildren(...ler(s).map(u => h('div', { class: 'linha', style: 'border-top:1px solid var(--linha);padding:10px 0' }, h('span', { style: 'flex:1' }, h('b', {}, u.nome), ` · ${u.email}${u.ativo ? '' : ' (bloqueado)'}`), u.id !== EU.id && h('button', { class: 'btn2', type: 'button', onclick: () => C.F.updateDoc(ref('tt_usuarios', u.id), { ativo: !u.ativo }).catch(e => aviso('Erro', msgErro(e))) }, u.ativo ? 'Bloquear' : 'Liberar')))), e => lista.replaceChildren(h('p', { class: 'dica' }, msgErro(e))));
+  d.addEventListener('close', parar);
+}
+
+/* ---------- abertura ---------- */
+function desenhar() {
+  if (!$('#vista')) return;
+  document.querySelectorAll('header [data-v]').forEach(b => b.classList.toggle('ativo', b.dataset.v === vista));
+  if (vista !== 'mapa') { pararMapa(); pararMapa = () => {}; mapa = null; }
+  ({ escala: telaEscala, plantao: telaPlantao, envio: telaEnvio, pessoas: telaPessoas, mapa: () => { if (!mapa) telaMapa(); } }[vista])();
+}
+comecar({ aoEntrar(eu) {
+  EU = eu;
+  const nav = (v, r) => h('button', { class: 'btn2', type: 'button', 'data-v': v, onclick: () => { vista = v; desenhar(); } }, r);
+  $('#app').replaceChildren(h('header', {}, marca(), engemont(), nav('escala', 'Escala de folga'), nav('plantao', 'Plantão'), nav('envio', 'Enviar escala'), nav('mapa', 'Mapa'), nav('pessoas', 'Pessoas'), h('button', { class: 'btn2', type: 'button', onclick: telaAcessos }, 'Acessos'), h('button', { class: 'btn2', type: 'button', onclick: sair }, 'Sair')),
+    h('main', { id: 'vista' }), rodape());
+  const falha = e => aviso('Não foi possível carregar', msgErro(e));
+  const p1 = C.F.onSnapshot(col('tt_pessoas'), s => { pessoas = new Map(ler(s).map(p => [p.id, p])); if (vista !== 'mapa') desenhar(); }, falha);
+  const p2 = C.F.onSnapshot(ref('tt_config', 'geral'), s => { cfg = { cidades: {}, ...(s.data() || {}) }; }, falha);
+  const p3 = C.F.onSnapshot(ref('tt_escala', mesDe()), s => { escHoje = { ...vazio(), ...(s.data() || {}) }; }, () => {});
+  ouvirMes(); desenhar();
+  addEventListener('beforeunload', e => { if (sujos.size) { salvar(); e.preventDefault(); } });
+  return () => { p1(); p2(); p3(); pararMes(); pararMapa(); };
+} });
+</script>
+</body></html>
