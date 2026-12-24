@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#B91C1C">
 <title>TeamTrack PRO</title>
 <link rel="manifest" href="manifest-tecnico.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png">
-<link rel="stylesheet" href="base.css?v=1">
+<link rel="stylesheet" href="base.css?v=2">
 <style>
 header{padding:10px 14px;gap:10px}.marca svg{height:15px}header .eng{height:10px}
 main{padding:14px;max-width:560px;width:100%;margin:0 auto;display:grid;gap:12px}
@@ -17,15 +17,16 @@ main{padding:14px;max-width:560px;width:100%;margin:0 auto;display:grid;gap:12px
 .cod{font-size:30px!important;letter-spacing:10px;text-align:center;font-weight:800}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.cal b{font-size:11px;color:var(--medio);text-align:center}.cal span{border-radius:8px;min-height:40px;font-size:13px;font-weight:700;padding:4px;background:var(--campo);position:relative}.cal span i{display:block;font-style:normal;font-size:9px;font-weight:700;margin-top:2px}.cal span.pl{box-shadow:inset 0 0 0 2px var(--primaria)}.cal span.hoje{outline:2px solid var(--texto)}
 .lin{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--linha);font-size:14px}.lin:last-child{border-bottom:0}
+.plt{background:#FEF2F2;border:2px solid var(--primaria);border-radius:14px;padding:12px 14px}.plt h2{margin:0 0 6px;font-size:17px;color:var(--primaria)}.plt .agora{background:var(--primaria);color:#fff;border-radius:10px;padding:8px 10px;font-weight:800;margin-bottom:8px}
 .leg{font-size:12px;color:var(--medio);line-height:1.5;margin-top:6px}
 </style>
 </head>
 <body><div id="app"><div class="centro">Carregando...</div></div>
 <script type="module">
-import * as C from './comum.js?v=1';
+import * as C from './comum.js?v=2';
 const { $, h, aviso, toast, br, isoLocal, dois, nomeMes, mesDe, diasNoMes, diaSemana, SEMANA, CODIGOS, fora, msgErro, marca, engemont, rodape } = C;
 const INTERVALO = 5 * 60000;
-let EU = null, agenda = null, posicao = null, ultimoEnvio = 0, enviados = 0, erroGps = '', timer = null, vigia = null, trava = null, pararAgenda = () => {};
+let EU = null, agenda = null, agenda2 = null, pararAgenda2 = () => {}, posicao = null, ultimoEnvio = 0, enviados = 0, erroGps = '', timer = null, vigia = null, trava = null, pararAgenda = () => {};
 const ref = (n, id) => C.F.doc(C.db, n, id);
 const tela = (...c) => $('#app').replaceChildren(h('header', {}, marca(), engemont()), h('div', { id: 'semnet', hidden: navigator.onLine }, 'Sem internet: as localizações ficam guardadas e sobem quando o sinal voltar.'), h('main', {}, c), rodape());
 addEventListener('online', () => { const s = $('#semnet'); if (s) s.hidden = true; }); addEventListener('offline', () => { const s = $('#semnet'); if (s) s.hidden = false; });
@@ -88,8 +89,19 @@ function desenhar() {
     return h('span', { class: (pl ? 'pl ' : '') + (d === hoje ? 'hoje' : ''), style: c ? `background:${CODIGOS[c].cor};color:${CODIGOS[c].txt}` : '' }, String(d), c ? h('i', {}, CODIGOS[c].nome.replace('Folga concedida', 'Concedida')) : pl ? h('i', { style: 'color:var(--primaria)' }, String(pl).startsWith('cobre') ? 'Cobre' : 'Plantão') : null); }));
   const faixa = l => { const r = []; for (const d of l) { const u = r[r.length - 1]; if (u && d === u[1] + 1) u[1] = d; else r.push([d, d]); } return r.map(([a, b]) => a === b ? `${a}` : `${a} a ${b}`).join(', '); };
   const dias = k => Object.keys(ag.dias || {}).filter(d => ag.dias[d] === k).map(Number).sort((a, b) => a - b), pls = Object.keys(ag.plantao || {}).map(Number).sort((a, b) => a - b);
+  // Períodos de plantão daqui para frente (este mês e o próximo).
+  const hojeD = new Date(); hojeD.setHours(12, 0, 0, 0); const lista = [];
+  for (const a of [ag, agenda2]) if (a?.mes) for (const [d, v] of Object.entries(a.plantao || {})) { const dt = new Date(Number(a.mes.slice(0, 4)), Number(a.mes.slice(5)) - 1, Number(d), 12); if (dt >= hojeD) lista.push([dt, v]); }
+  lista.sort((a, b) => a[0] - b[0]);
+  const per = []; for (const [dt, v] of lista) { const u = per[per.length - 1]; if (u && u.v === v && Math.round((dt - u.b) / 864e5) === 1) u.b = dt; else per.push({ a: dt, b: dt, v }); }
+  const dmy = d => `${dois(d.getDate())}/${dois(d.getMonth() + 1)}`, lugar = v => { const c = String(v).replace(/^cobre /, '').toLowerCase().replace(/(^|\s)(\S)/g, (x, a, b) => a + b.toUpperCase()); return c + (String(v).startsWith('cobre ') ? ' (cobertura)' : ''); };
+  const plHoje = ag.plantao?.[hoje], sobre = ['soldador', 'ajudante'].includes(agenda?.funcao);
+  const caixaPl = sobre ? h('section', { class: 'box' }, h('h2', {}, 'Sobreaviso'), h('p', { class: 'd' }, 'Nos dias sem folga você está de sobreaviso.'))
+    : h('section', { class: 'plt' }, h('h2', {}, 'Meu plantão'), plHoje && !fora(cod) ? h('div', { class: 'agora' }, `Você está de plantão hoje · ${lugar(plHoje)}`) : null,
+      per.length ? per.slice(0, 4).map(x => h('div', { class: 'lin' }, h('b', {}, +x.a === +x.b ? dmy(x.a) : `${dmy(x.a)} a ${dmy(x.b)}`), h('span', {}, lugar(x.v)))) : h('p', { class: 'd' }, 'Nenhum plantão marcado para os próximos dias.'),
+      h('p', { class: 'leg', style: 'margin-top:6px' }, 'Troca do plantão: sexta às 16h.'));
   tela(h('p', { class: 'd' }, h('b', { style: 'color:var(--texto)' }, EU.nome)), st,
-    erroGps.startsWith('Localização bloqueada') || !posicao ? h('button', { class: 'btnf', type: 'button', onclick: ligarGps }, 'Permitir localização') : null,
+    erroGps.startsWith('Localização bloqueada') || !posicao ? h('button', { class: 'btnf', type: 'button', onclick: ligarGps }, 'Permitir localização') : null, caixaPl,
     h('section', { class: 'box' }, h('h2', {}, `Minha escala · ${nomeMes(m)}`), cal,
       h('div', { style: 'margin-top:10px' }, [['Folgas', dias('F')], ['Folga concedida', dias('FC')], ['Férias', dias('FE')], ['Plantão', pls]].filter(([, l]) => l.length).map(([r, l]) => h('div', { class: 'lin' }, h('b', {}, r), h('span', {}, faixa(l))))),
       h('p', { class: 'leg' }, 'Contorno vermelho = plantão. Troca do plantão: sexta às 16h.')),
@@ -99,7 +111,7 @@ function desenhar() {
 /* ---------- abertura ---------- */
 C.iniciarFirebase().then(() => {
   C.U.onAuthStateChanged(C.auth, async user => {
-    pararAgenda(); EU = null; clearInterval(timer);
+    pararAgenda(); pararAgenda2(); EU = null; clearInterval(timer);
     if (!user) return telaAtivar();
     tela(h('div', { class: 'centro' }, 'Carregando...'));
     try {
@@ -107,7 +119,9 @@ C.iniciarFirebase().then(() => {
       if (!x) return tela(h('section', { class: 'box' }, h('h2', {}, 'Esta página é do celular do técnico'), h('p', { class: 'd' }, 'Para a coordenação, use o painel.'), h('a', { class: 'btnf', href: 'pc.html', style: 'text-decoration:none' }, 'Abrir o painel'), h('button', { class: 'btn2', type: 'button', style: 'width:100%;margin-top:10px', onclick: () => C.U.signOut(C.auth) }, 'Ativar com um código')));
       if (!x.ativo) { await C.U.signOut(C.auth); return telaAtivar('Este celular foi desativado ou trocado. Digite o novo código que a coordenação passar.'); }
       EU = { uid: user.uid, pessoa: x.pessoa, nome: x.nome };
-      const ouvir = () => { pararAgenda(); pararAgenda = C.F.onSnapshot(ref('tt_agenda', `${EU.pessoa}_${mesDe()}`), s => { agenda = s.data() || { mes: mesDe(), dias: {} }; desenhar(); }, () => {}); };
+      const ouvir = () => { pararAgenda(); pararAgenda2(); const n = new Date(); n.setDate(1); n.setMonth(n.getMonth() + 1);
+        pararAgenda = C.F.onSnapshot(ref('tt_agenda', `${EU.pessoa}_${mesDe()}`), s => { agenda = s.data() || { mes: mesDe(), dias: {} }; desenhar(); }, () => {});
+        pararAgenda2 = C.F.onSnapshot(ref('tt_agenda', `${EU.pessoa}_${mesDe(n)}`), s => { agenda2 = s.data() || null; desenhar(); }, () => {}); };
       ouvir(); setInterval(() => { if (agenda && agenda.mes !== mesDe()) ouvir(); desenhar(); }, 60000);
       desenhar(); ligarGps(); manterTela();
     } catch (e) { tela(h('section', { class: 'box' }, h('h2', {}, 'Não foi possível abrir'), h('p', { class: 'd' }, msgErro(e)), h('button', { class: 'btnf', type: 'button', onclick: () => location.reload() }, 'Tentar de novo'))); }
