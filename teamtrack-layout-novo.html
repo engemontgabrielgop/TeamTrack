@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TeamTrack PRO - Escala</title>
+<style>
+:root{--bg:#eceef0;--card:#fff;--ink:#22282e;--mut:#5d6872;--line:#dde1e5;--week:#8b97a2;--we:#f1f3f5;--blue:#1f4e79;--blue2:#dbe7f2;--fol:#fff0a8;--folb:#d2a800;--red:#b3261e;--redbg:#fdecea;--ok:#23703a;--name:190px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 "Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:#fff;border:1px solid #c3cad1;border-radius:6px;padding:7px 12px;cursor:pointer}button:hover{background:#f4f6f8}
+button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff}button.pri:hover{background:#173c5e}
+:focus-visible{outline:3px solid #6aa5da;outline-offset:1px}
+input,select{background:#fff;border:1px solid #c3cad1;border-radius:6px;padding:6px 8px}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;color:var(--blue)}nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{border:0;background:none;padding:8px 13px}nav button[aria-current=page]{background:var(--blue2);color:var(--blue);font-weight:600}
+main{padding:16px 20px;max-width:1900px;margin:auto}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.bar h2{font-size:20px;margin:0 6px;min-width:210px;text-align:center}.sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px}
+.pad{padding:16px}.mut{color:var(--mut)}
+#tl{overflow-x:auto;position:relative}
+.row{display:flex;width:max-content;min-width:100%}
+.nm{position:sticky;left:0;z-index:5;width:var(--name);flex:none;background:#fff;border-right:2px solid var(--week);padding:0 8px 0 12px;display:flex;align-items:center;justify-content:space-between;gap:6px;height:32px}
+.nm span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cnt{font-size:12px;color:var(--mut);white-space:nowrap}.cnt b{font-weight:600}.cnt .ok{color:var(--ok)}.cnt .ov{color:var(--red)}
+.trk{position:relative;display:flex;height:32px;cursor:cell;user-select:none;touch-action:pan-y}
+.c{width:var(--d);flex:none;border-left:1px solid var(--line);border-bottom:1px solid #edf0f2}
+.c.w{background:var(--we)}.c.mon{border-left:2px solid var(--week)}.c.first{border-left:3px solid var(--ink)}
+.trk .c:hover{background:#fff8d6}
+.hd .c{height:42px;text-align:center;font-size:12px;padding-top:4px;border-bottom:1px solid var(--week);line-height:1.3}.hd .c b{display:block;font-size:13px}
+.hd .c.today b{background:var(--blue);color:#fff;border-radius:4px;margin:0 2px}.hd .c.bad{box-shadow:inset 0 -4px var(--red)}
+.hd .nm{height:42px;font-weight:600;border-bottom:1px solid var(--week)}
+.mh{font-weight:600;padding:5px 8px;border-left:3px solid var(--ink)}
+.grp .nm{height:27px;background:#e6eaee;font-weight:600;font-size:13px;overflow:visible;white-space:nowrap}.grp .fill{flex:1;background:#e6eaee}
+.duty{position:absolute;bottom:1px;height:4px;background:#6d9cc6;pointer-events:none}
+.fo{position:absolute;top:4px;height:21px;background:var(--fol);border:1px solid var(--folb);border-radius:5px;cursor:grab;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;z-index:2;overflow:hidden}
+.fo.bad{border:2px solid var(--red)}.fo i{position:absolute;top:0;bottom:0;width:7px;cursor:ew-resize}.fo i.l{left:0}.fo i.r{right:0}
+.fo i::after{content:"";position:absolute;top:5px;bottom:5px;left:3px;width:1px;background:#8a6f00}
+.drag .fo{cursor:grabbing}
+#tip{position:fixed;z-index:50;background:var(--ink);color:#fff;padding:4px 9px;border-radius:5px;font-size:13px;pointer-events:none;display:none}
+.leg{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:10px 0 14px}.leg s{display:inline-block;width:22px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.al{margin:0;padding:0;list-style:none}.al li{padding:7px 0;border-top:1px solid var(--line)}.al li:first-child{border:0}.al b{color:var(--red)}
+h3{font-size:15px;margin:0 0 8px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px;border:1px solid var(--line);vertical-align:top}th{background:#e6eaee;font-weight:600;font-size:13px}
+.wk td{min-width:135px}.wk .now{background:#eaf2f9}.wk .t{font-weight:600}.wk .cv{font-size:12.5px;margin-top:4px;background:var(--fol);padding:2px 6px;border-radius:4px}.wk .cv.no{background:var(--redbg);color:var(--red);font-weight:600}
+.wk td button{padding:2px 8px;font-size:12px;margin-top:6px}.scroll{overflow-x:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:16px}
+textarea{width:100%;height:330px;border:1px solid #c3cad1;border-radius:6px;padding:10px;resize:vertical;background:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:8px 0 18px}.cal div{padding:5px;min-height:42px;border:1px solid var(--line);border-radius:4px;font-size:12px}.cal .h{min-height:0;border:0;text-align:center;color:var(--mut)}.cal .f{background:var(--fol);border-color:var(--folb)}.cal .p{background:var(--blue2);border-color:#9dbbd6}
+dialog{border:0;border-radius:10px;padding:22px;max-width:480px;width:92%;box-shadow:0 12px 40px #0005}dialog label{display:block;margin:8px 0}dialog h3{font-size:18px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:7px;display:none;z-index:60;max-width:90%}
+footer{color:var(--mut);font-size:12.5px;padding:6px 20px 20px;text-align:center}
+</style></head><body>
+<header><h1>TeamTrack PRO</h1><nav id="nav"></nav><span class="sp"></span><button id="bk">Salvar cópia</button><button id="rs">Abrir cópia</button><input type="file" id="fi" accept=".json" hidden></header>
+<main id="m"></main><footer id="ft"></footer>
+<div id="tip"></div><div id="toast" role="status"></div><dialog id="dlg"></dialog>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const DS=["dom","seg","ter","qua","qui","sex","sáb"],DL=["domingo","segunda","terça","quarta","quinta","sexta","sábado"],MS=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+// dias são números inteiros (dias desde 1970)
+const D=(y,m,d)=>Date.UTC(y,m,d)/864e5,dt=n=>new Date(n*864e5),wd=n=>dt(n).getUTCDay(),iso=n=>dt(n).toISOString().slice(0,10),un=s=>Date.parse(s+"T00:00:00Z")/864e5;
+const p2=n=>String(n).padStart(2,"0"),dm=n=>p2(dt(n).getUTCDate())+"/"+p2(dt(n).getUTCMonth()+1),we=n=>wd(n)%6===0;
+const now=new Date(),TODAY=D(now.getFullYear(),now.getMonth(),now.getDate());
+const CIT=[["São Carlos",1],["Araraquara",1],["Ribeirão Preto",1],["Marília",2],["Bauru",2],["Araçatuba",2],["Presidente Prudente",2]].map(([n,a])=>({n,a}));
+const T="tecnico",F="folguista",S="soldador",A="ajudante",RN={tecnico:"Técnico",folguista:"Folguista",soldador:"Soldador",ajudante:"Ajudante"};
+function seed(){let i=0;const e=(nome,func,cidade,cobre)=>({id:"p"+(++i),nome,func,cidade,cobre:cobre||[],tel:""});return{v:1,equipe:[
+e("Alessandro",T,"São Carlos"),e("Erivaldo",T,"São Carlos"),e("Jaine",T,"Araraquara"),e("Rodrigo",T,"Araraquara"),e("Willian",T,"Ribeirão Preto"),e("Denis Alberto",T,"Ribeirão Preto"),
+e("Alexandre",F,"",["Araraquara","São Carlos","Ribeirão Preto"]),e("Sergio",T,"Marília"),e("Fabio Felipe",T,"Bauru"),e("Rogério",T,"Araçatuba"),e("Marcio",T,"Araçatuba"),e("Jeferson",T,"Presidente Prudente"),
+e("Vinicius",F,"",["Bauru","Marília","Presidente Prudente"]),e("Robson",S,"Araraquara"),e("Gilberto",S,"Araraquara"),e("Fabio Aparecido",S,"Araçatuba"),e("Paulo Henrique",S,"Araçatuba"),
+...["Edimar","Magno","Marcos Vinicius","Marcos Martins","José Roberto","José Augusto"].map(n=>e(n,A,"Araraquara")),e("Anderson",A,"Araçatuba"),e("Bruno Henrique",A,"Araçatuba")],
+folgas:{},inverte:{},trocas:{},cfg:{dia:5,hora:16,folgasMes:5,minAj:2}}}
+const KEY="teamtrack-escala-v1";let st,saved=true;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!st.equipe)st=seed();
+let undo=[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));saved=true}catch(e){saved=false}foot()}
+function snap(){undo.push(JSON.stringify(st));if(undo.length>40)undo.shift()}
+function foot(){$("#ft").textContent=(saved?"Escala salva neste navegador. Use Salvar cópia para guardar em arquivo.":"Este navegador não está gravando. Use Salvar cópia antes de fechar.")+" Desenvolvido por GOP."}
+let sets={};const load=()=>{sets={};for(const p of st.equipe)sets[p.id]=new Set((st.folgas[p.id]||[]).map(un))};
+const store=()=>{st.folgas={};for(const p of st.equipe)st.folgas[p.id]=[...sets[p.id]].sort((a,b)=>a-b).map(iso);save()};
+load();
+const off=(p,d)=>sets[p.id].has(d),techs=c=>st.equipe.filter(p=>p.func===T&&p.cidade===c),by=id=>st.equipe.find(p=>p.id===id);
+// ---- plantão
+const weekStart=d=>d-((wd(d)-st.cfg.dia+7)%7);
+function titular(c,ws){const t=techs(c);if(!t.length)return null;if(t.length===1)return t[0];
+ const k=Math.round((ws-weekStart(D(2026,11,31)))/7)+(st.inverte[c]?1:0)+(st.trocas[c+"|"+iso(ws)]?1:0);return t[((k%t.length)+t.length)%t.length]}
+// quem atende cada cidade na semana ws no dia d
+function duty(d,ws){const used=new Set(),r={};
+ for(const c of [...CIT].sort((a,b)=>techs(a.n).length-techs(b.n).length)){const t=titular(c.n,ws);if(!t){r[c.n]={t:null,on:null};continue}
+  if(!off(t,d)){r[c.n]={t,on:t};continue}
+  let x=st.equipe.find(p=>p.func===F&&p.cobre.includes(c.n)&&!off(p,d)&&!used.has(p.id));if(x)used.add(x.id);else x=techs(c.n).find(p=>p!==t&&!off(p,d));
+  r[c.n]={t,on:x||null}}
+ return r}
+const dayWeeks=d=>{const w=weekStart(d);return w===d&&st.cfg.hora>0?[w-7,w]:[w]};
+function problems(d){const o=[];for(const c of CIT){const t=techs(c.n);
+  if(t.length>1&&t.every(p=>off(p,d)))o.push({k:c.n+": todos os técnicos da cidade de folga",ids:t.map(p=>p.id)});
+  else for(const w of dayWeeks(d)){const q=duty(d,w)[c.n];if(q.t&&!q.on){o.push({k:c.n+": plantão sem cobertura na folga de "+q.t.nome,ids:[q.t.id]});break}}
+  const s=st.equipe.filter(p=>p.func===S&&p.cidade===c.n);if(s.length>1&&s.every(p=>off(p,d)))o.push({k:c.n+": todos os soldadores de folga",ids:s.map(p=>p.id)});
+  const a=st.equipe.filter(p=>p.func===A&&p.cidade===c.n);if(a.length&&we(d)){const n=a.filter(p=>!off(p,d)).length;if(n<st.cfg.minAj)o.push({k:c.n+": menos de "+st.cfg.minAj+" ajudantes no fim de semana",ids:a.filter(p=>off(p,d)).map(p=>p.id)})}}
+ return o}
+function slots(c,ws){const o=[],h=st.cfg.hora;for(let i=0;i<=7;i++){if(i===7&&!h)break;const q=duty(ws+i,ws)[c],l=o[o.length-1];const a=[ws+i,i?0:h],b=i===7?[ws+7,h]:[ws+i,24];
+  if(l&&l.on===q.on)l.b=b;else o.push({on:q.on,t:q.t,a,b})}return o}
+const pt=([d,h],end)=>DS[wd(d)]+" "+dm(d)+((end?h===24:h===0)?"":" "+h+"h");
+const per=s=>s.a[0]===s.b[0]?pt(s.a)+(s.b[1]===24?"":" até "+s.b[1]+"h"):pt(s.a)+" a "+pt(s.b,1);
+// ---- visão
+let tab="folgas",Y,M,two=true,wsel=weekStart(TODAY),psel=st.equipe[0].id,area=0;
+{const n=now.getDate()>=20?1:0,x=new Date(now.getFullYear(),now.getMonth()+n,1);Y=x.getFullYear();M=x.getMonth()}
+const months=()=>[...Array(two?2:1)].map((_,i)=>{const a=D(Y,M+i,1),b=D(Y,M+i+1,1);return{a,b,m:dt(a).getUTCMonth(),y:dt(a).getUTCFullYear()}});
+const TABS={folgas:"Folgas",plantao:"Plantão",msg:"Mensagem ao cliente",ind:"Escala individual",equipe:"Equipe e regras"};
+function nav(){$("#nav").innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-t="${k}" ${k===tab?'aria-current="page"':""}>${v}</button>`).join("")}
+$("#nav").onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;draw()}};
+function draw(){nav();foot();({folgas:vF,plantao:vP,msg:vM,ind:vI,equipe:vE})[tab]()}
+const mbar=()=>{const m=months(),t=m.map(x=>MS[x.m]+(x===m[m.length-1]||x.y!==m[m.length-1].y?" "+x.y:"")).join(" e ");return`<button data-a="prev" aria-label="Mês anterior">◀</button><h2>${t[0].toUpperCase()+t.slice(1)}</h2><button data-a="next" aria-label="Próximo mês">▶</button><button data-a="two">${two?"Ver um mês":"Ver dois meses"}</button>`};
+function act(a){if(a==="prev"||a==="next"){const x=new Date(Y,M+(a==="next"?1:-1),1);Y=x.getFullYear();M=x.getMonth();draw()}else if(a==="two"){two=!two;draw()}
+ else if(a==="undo"&&undo.length){st=JSON.parse(undo.pop());load();save();draw()}else if(a==="asst")asst();else if(a==="clear")clr()}
+$("#m").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(b)act(b.dataset.a)});
+// ---- folgas
+function groups(){const g=[];for(const a of [1,2]){g.push(["Técnicos da Área "+a,st.equipe.filter(p=>(p.func===T&&CIT.find(c=>c.n===p.cidade)?.a===a)||(p.func===F&&p.cobre.some(n=>CIT.find(c=>c.n===n)?.a===a)&&(a===1||!p.cobre.some(n=>CIT.find(c=>c.n===n)?.a===1)))).sort((x,y)=>(x.func===F)-(y.func===F)||CIT.findIndex(c=>c.n===x.cidade)-CIT.findIndex(c=>c.n===y.cidade))])}
+ const seen=new Set(g.flatMap(x=>x[1].map(p=>p.id)));
+ for(const f of [S,A])for(const c of CIT){const l=st.equipe.filter(p=>p.func===f&&p.cidade===c.n);if(l.length){g.push([(f===S?"Soldadores de ":"Ajudantes de ")+c.n,l]);l.forEach(p=>seen.add(p.id))}}
+ const r=st.equipe.filter(p=>!seen.has(p.id));if(r.length)g.push(["Sem cidade definida",r]);return g.filter(x=>x[1].length)}
+let R,dw;
+function runs(p){const s=[...sets[p.id]].sort((a,b)=>a-b),o=[];for(const d of s){const l=o[o.length-1];if(l&&l[1]===d-1)l[1]=d;else o.push([d,d])}return o}
+const cnt=(p,m)=>{let n=0;for(const d of sets[p.id])if(d>=m.a&&d<m.b)n++;return n};
+function cellCls(d){return"c"+(we(d)?" w":"")+(dt(d).getUTCDate()===1?" first":wd(d)===1?" mon":"")}
+function vF(){const ms=months();R={a:ms[0].a,b:ms[ms.length-1].b};const N=R.b-R.a,sx=$("#tl")?.scrollLeft||0;
+ dw=Math.max(two?18:28,Math.floor(($("#m").clientWidth-40-194)/N*10)/10);
+ let h=`<div class="bar">${mbar()}<span class="sp"></span><button data-a="undo" ${undo.length?"":"disabled"}>Desfazer</button><button data-a="clear">Limpar folgas</button><button class="pri" data-a="asst">Assistente de folgas</button></div><div class="card" id="tl" style="--d:${dw}px">`;
+ h+=`<div class="row"><div class="nm" style="height:30px"></div>${ms.map(m=>`<div class="mh" style="width:${(m.b-m.a)*dw}px">${MS[m.m]} ${m.y}</div>`).join("")}</div><div class="row hd"><div class="nm"><span>Funcionário</span><span class="cnt">folgas</span></div>`;
+ for(let d=R.a;d<R.b;d++)h+=`<div class="${cellCls(d)}${d===TODAY?" today":""}" data-hd="${d}">${DS[wd(d)][0].toUpperCase()}<b>${dt(d).getUTCDate()}</b></div>`;
+ h+="</div>";let cells="";for(let d=R.a;d<R.b;d++)cells+=`<div class="${cellCls(d)}"></div>`;
+ for(const[g,l]of groups()){h+=`<div class="row grp"><div class="nm">${esc(g)}</div><div class="fill"></div></div>`;
+  for(const p of l)h+=`<div class="row"><div class="nm" title="${esc(p.nome+(p.cidade?", "+p.cidade:", cobre "+p.cobre.join(", ")))}"><span>${esc(p.nome)}</span><span class="cnt" data-c="${p.id}"></span></div><div class="trk" data-p="${p.id}">${cells}<div class="ov"></div></div></div>`}
+ h+=`</div><div class="leg"><span><s style="background:var(--fol);border:1px solid var(--folb)"></s>Folga</span><span><s style="background:#6d9cc6;height:4px;vertical-align:4px"></s>Semana de plantão do técnico</span><span><s style="border:2px solid var(--red)"></s>Folga com problema</span><span>Arraste nos dias para criar, puxe a ponta para esticar, arraste o meio para mover, dois cliques para apagar.</span></div><div class="card pad"><h3>Conferência</h3><div id="chk"></div></div>`;
+ $("#m").innerHTML=h;$("#tl").scrollLeft=sx;paint()}
+function paint(){const bad={},pr=[];for(let d=R.a;d<R.b;d++)for(const x of problems(d)){for(const i of x.ids)(bad[i]??=new Set()).add(d);const l=pr.find(q=>q.k===x.k&&q.b===d-1);if(l)l.b=d;else pr.push({k:x.k,a:d,b:d})}
+ const bd=new Set(pr.flatMap(x=>[...Array(x.b-x.a+1)].map((_,i)=>x.a+i)));document.querySelectorAll("[data-hd]").forEach(e=>e.classList.toggle("bad",bd.has(+e.dataset.hd)));
+ document.querySelectorAll(".trk").forEach(t=>{const p=by(t.dataset.p);let h="";
+  if(p.func===T&&techs(p.cidade).length>1){for(let w=weekStart(R.a);w<R.b;w+=7)if(titular(p.cidade,w)===p){const f=st.cfg.hora/24,a=Math.max(w+f,R.a),b=Math.min(w+7+f,R.b);if(b>a)h+=`<div class="duty" style="left:${(a-R.a)*dw}px;width:${(b-a)*dw}px"></div>`}}
+  for(const[a,b]of runs(p)){if(b<R.a||a>=R.b)continue;const x=Math.max(a,R.a),y=Math.min(b,R.b-1);let q=false;for(let d=x;d<=y;d++)if(bad[p.id]?.has(d))q=true;
+   h+=`<div class="fo${q?" bad":""}" tabindex="0" role="button" data-r="${a},${b}" aria-label="Folga de ${esc(p.nome)}, ${dm(a)} a ${dm(b)}. Setas movem, Shift e setas esticam, Delete apaga." style="left:${(x-R.a)*dw+2}px;width:${(y-x+1)*dw-3}px"><i class="l"></i>${b-a+1}<i class="r"></i></div>`}
+  t.querySelector(".ov").innerHTML=h});
+ const ms=months(),G=st.cfg.folgasMes,miss=[];
+ for(const p of st.equipe){const c=ms.map(m=>cnt(p,m)),e=document.querySelector(`[data-c="${p.id}"]`);if(e)e.innerHTML=c.map(n=>`<b class="${n===G?"ok":n>G?"ov":""}">${n}/${G}</b>`).join(" · ");ms.forEach((m,i)=>{if(c[i]!==G)miss.push([p,m,c[i]])})}
+ let h='<ul class="al">';if(!pr.length)h+="<li>Nenhum conflito de cobertura no período.</li>";
+ for(const x of pr)h+=`<li><b>${dm(x.a)}${x.b>x.a?" a "+dm(x.b):""}</b> ${esc(x.k)}</li>`;
+ for(const m of ms){const l=miss.filter(x=>x[1]===m);if(l.length)h+=`<li>${MS[m.m]}: ${l.length===st.equipe.length&&l.every(x=>!x[2])?"nenhuma folga lançada ainda.":l.length+(l.length>1?" pessoas":" pessoa")+" fora das "+G+" folgas: "+l.map(x=>esc(x[0].nome)+" ("+x[2]+")").join(", ")+"."}</li>`}
+ $("#chk").innerHTML=h+"</ul>";const u=$('[data-a="undo"]');if(u)u.disabled=!undo.length}
+let dr=null;const span=(a,b)=>{const o=[];for(let i=a;i<=b;i++)o.push(i);return o};
+$("#m").addEventListener("pointerdown",e=>{const t=e.target.closest(".trk");if(!t||e.button)return;const f=e.target.closest(".fo"),p=by(t.dataset.p),d=dayAt(t,e.clientX);
+ dr={t,p,d0:d,base:new Set(sets[p.id]),old:JSON.stringify(st),ch:false};
+ if(f){[dr.a,dr.b]=f.dataset.r.split(",").map(Number);dr.k=e.target.className==="l"?"l":e.target.className==="r"?"r":"mv";span(dr.a,dr.b).forEach(x=>dr.base.delete(x))}else{dr.k="new";e.preventDefault()}
+ document.body.classList.add("drag");if(dr.k==="new")mv(e)});
+const dayAt=(t,x)=>Math.max(R.a,Math.min(R.b-1,R.a+Math.floor((x-t.getBoundingClientRect().left)/dw)));
+function mv(e){if(!dr)return;const d=dayAt(dr.t,e.clientX);let a,b;if(dr.k==="new"){a=Math.min(d,dr.d0);b=Math.max(d,dr.d0)}else if(dr.k==="l"){a=Math.min(d,dr.b);b=dr.b;if(d===dr.d0)a=dr.a}else if(dr.k==="r"){a=dr.a;b=Math.max(d,dr.a);if(d===dr.d0)b=dr.b}else{a=dr.a+d-dr.d0;b=dr.b+d-dr.d0}
+ const key=a+","+b;if(key!==dr.last){if(dr.k==="new"||a!==dr.a||b!==dr.b||dr.ch){dr.ch=true;sets[dr.p.id]=new Set([...dr.base,...span(a,b)]);paint()}dr.last=key}
+ const tp=$("#tip");tp.textContent=`${dr.p.nome}: ${DS[wd(a)]} ${dm(a)}${b>a?" a "+DS[wd(b)]+" "+dm(b):""}, ${b-a+1} ${b>a?"dias":"dia"}`;tp.style.cssText=`display:block;top:${e.clientY-40}px;left:${Math.min(e.clientX+10,innerWidth-290)}px`}
+addEventListener("pointermove",mv);
+function end(ok){if(!dr)return;const x=dr;dr=null;document.body.classList.remove("drag");$("#tip").style.display="none";if(x.ch){if(ok){undo.push(x.old);store()}else load();paint()}}
+addEventListener("pointerup",()=>end(true));addEventListener("pointercancel",()=>end(false));
+$("#m").addEventListener("dblclick",e=>{const f=e.target.closest(".fo");if(f)del(f)});
+function del(f){const p=by(f.closest(".trk").dataset.p),[a,b]=f.dataset.r.split(",").map(Number);snap();span(a,b).forEach(d=>sets[p.id].delete(d));store();paint()}
+$("#m").addEventListener("keydown",e=>{const f=e.target.closest?.(".fo");if(!f)return;if(e.key==="Delete"||e.key==="Backspace"){e.preventDefault();return del(f)}
+ const s={ArrowLeft:-1,ArrowRight:1}[e.key];if(!s)return;e.preventDefault();const p=by(f.closest(".trk").dataset.p);let[a,b]=f.dataset.r.split(",").map(Number);snap();span(a,b).forEach(d=>sets[p.id].delete(d));if(e.shiftKey)b=Math.max(a,b+s);else{a+=s;b+=s}span(a,b).forEach(d=>sets[p.id].add(d));store();paint();
+ [...document.querySelectorAll(`[data-p="${p.id}"] .fo`)].find(x=>{const[u,v]=x.dataset.r.split(",").map(Number);return u<=a&&v>=a})?.focus()});
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",5000)}
+function ask(h,cb){const d=$("#dlg");d.innerHTML=`<form method="dialog">${h}</form>`;d.onclose=()=>{if(d.returnValue==="ok")cb(new FormData(d.querySelector("form")))};d.returnValue="";d.showModal()}
+const btns=t=>`<div class="bar" style="margin:18px 0 0;justify-content:flex-end"><button value="">Cancelar</button><button class="pri" value="ok">${t}</button></div>`;
+const mchk=()=>months().map((m,i)=>`<label><input type="checkbox" name="m" value="${i}" checked> ${MS[m.m]} ${m.y}</label>`).join("");
+function clr(){ask(`<h3>Limpar folgas</h3><p>Apaga as folgas de toda a equipe nos meses marcados. Dá para desfazer.</p>${mchk()}${btns("Limpar")}`,f=>{const ms=months();snap();for(const i of f.getAll("m"))for(const p of st.equipe)for(const d of [...sets[p.id]])if(d>=ms[i].a&&d<ms[i].b)sets[p.id].delete(d);store();paint()})}
+function asst(){ask(`<h3>Assistente de folgas</h3><p>Completa ${st.cfg.folgasMes} folgas por pessoa sem mexer nas que você já lançou, evitando conflitos de cobertura.</p>${mchk()}<label>Como dividir as folgas<br><select name="j" style="width:100%;margin-top:4px"><option value="99">Dias seguidos</option><option value="3">Blocos de até 3 dias</option><option value="2">Blocos de até 2 dias</option><option value="1">Dias separados</option></select></label>${btns("Montar escala")}`,f=>{snap();const miss=fill(f.getAll("m").map(i=>months()[i]),+f.get("j"));store();paint();toast(miss.length?"Não couberam sem conflito: "+miss.join(", ")+".":"Escala montada sem conflitos. Ajuste o que quiser arrastando.")})}
+function fill(ms,mx){const miss=[],rank=p=>p.func===T?(techs(p.cidade).length===1?0:2):p.func===F?1:p.func===S?3:4;
+ for(const m of ms)for(const p of [...st.equipe].sort((a,b)=>rank(a)-rank(b))){let need=st.cfg.folgasMes-cnt(p,m),len=Math.min(mx,need);
+  while(need>0&&len>0){let best=null,bc=1e9;const L=Math.min(len,need);
+   for(let a=Math.max(m.a,TODAY+1);a+L<=m.b;a++){const ds=span(a,a+L-1);if(ds.some(d=>off(p,d)))continue;const b4=ds.map(d=>problems(d).length);ds.forEach(d=>sets[p.id].add(d));let c=0,bad=false;
+    ds.forEach((d,i)=>{if(problems(d).length>b4[i])bad=true;
+     if(p.func===T&&techs(p.cidade).length>1&&dayWeeks(d).some(w=>titular(p.cidade,w)===p))c+=5;
+     c+=3*st.equipe.filter(q=>q!==p&&q.func===p.func&&(p.func===F||q.cidade===p.cidade)&&off(q,d)).length;if(we(d))c-=1});
+    ds.forEach(d=>sets[p.id].delete(d));if(bad)continue;
+    for(let g=1;g<=5;g++)if(off(p,a-g)||off(p,a+L-1+g)){c+=(6-g)*2;break}
+    if(c<bc){bc=c;best=ds}}
+   if(best){best.forEach(d=>sets[p.id].add(d));need-=L}else len=L-1}
+  if(need>0)miss.push(`${p.nome} (${need} em ${MS[m.m]})`)}
+ return miss}
+// ---- plantão
+function weeks(){const ms=months(),o=[];for(let w=weekStart(ms[0].a);w<ms[ms.length-1].b;w+=7)o.push(w);return o}
+function vP(){const W=weeks(),cur=weekStart(TODAY);let h=`<div class="bar">${mbar()}<span class="sp"></span><span class="mut">Troca de plantão: ${DL[st.cfg.dia]} às ${st.cfg.hora}h</span></div><div class="card scroll"><table class="wk"><thead><tr><th>Cidade</th>${W.map(w=>`<th class="${w===cur?"now":""}">${dm(w)} a ${dm(w+7)}</th>`).join("")}</tr></thead><tbody>`;
+ for(const a of [1,2]){h+=`<tr><th colspan="${W.length+1}">Área ${a}</th></tr>`;for(const c of CIT.filter(c=>c.a===a)){const du=techs(c.n).length>1;h+=`<tr><td><span class="t">${c.n}</span><br><span class="mut">${du?"Revezamento":"Técnico fixo"}</span>${du?`<br><button data-inv="${c.n}">Inverter rodízio</button>`:""}</td>`;
+  for(const w of W){const t=titular(c.n,w);h+=`<td class="${w===cur?"now":""}"><div class="t">${esc(t?.nome||"Sem técnico")}</div>`;if(t)for(const s of slots(c.n,w))if(s.on!==t)h+=`<div class="cv${s.on?"":" no"}">${s.on?esc(s.on.nome):"Sem cobertura"}: ${per(s)}</div>`;if(du)h+=`<button data-tr="${c.n}|${iso(w)}">Trocar semana</button>`;h+="</td>"}h+="</tr>"}}
+ $("#m").innerHTML=h+'</tbody></table></div><div class="leg"><span><s style="background:var(--fol)"></s>Cobertura durante a folga do titular</span><span>Trocar semana muda só aquela semana. Inverter rodízio muda a sequência toda da cidade.</span></div>'}
+$("#m").addEventListener("click",e=>{const i=e.target.dataset?.inv,t=e.target.dataset?.tr;if(i){snap();st.inverte[i]=!st.inverte[i];save();vP()}if(t){snap();st.trocas[t]?delete st.trocas[t]:st.trocas[t]=1;save();vP()}});
+// ---- mensagem
+function msg(a,w){let o=`*Plantão Área ${a}*\nDe ${DS[wd(w)]} ${dm(w)} às ${st.cfg.hora}h até ${DS[wd(w+7)]} ${dm(w+7)} às ${st.cfg.hora}h\n`;for(const c of CIT.filter(c=>c.a===a)){o+=`\n*${c.n}*\n`;const s=slots(c.n,w);for(const x of s){const n=x.on?x.on.nome+" - "+(x.on.tel||"(sem contato)"):"A DEFINIR";o+=(s.length>1?per(x)+": ":"")+n+"\n"}}return o.trim()}
+const wa=t=>window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");
+async function copy(ta){try{await navigator.clipboard.writeText(ta.value)}catch(e){ta.select();document.execCommand("copy")}toast("Mensagem copiada.")}
+const box=(id,t)=>`<textarea id="${id}" aria-label="Mensagem">${esc(t)}</textarea><div class="bar" style="margin:8px 0 0"><button class="pri" data-cp="${id}">Copiar</button><button data-wa="${id}">Abrir no WhatsApp</button></div>`;
+function vM(){const miss=[...new Set(CIT.flatMap(c=>slots(c.n,wsel)).filter(s=>s.on&&!s.on.tel).map(s=>s.on.nome))];
+ $("#m").innerHTML=`<div class="bar"><button data-w="-7" aria-label="Semana anterior">◀</button><h2>${dm(wsel)} a ${dm(wsel+7)}</h2><button data-w="7" aria-label="Próxima semana">▶</button></div>${miss.length?`<p>Falta o telefone de: ${esc(miss.join(", "))}. Preencha em Equipe e regras.</p>`:""}<div class="two">${[1,2].map(a=>`<div class="card pad"><h3>Área ${a}</h3>${box("ms"+a,msg(a,wsel))}</div>`).join("")}</div>`}
+$("#m").addEventListener("click",e=>{const x=e.target.dataset||{};if(x.w){wsel+=+x.w;vM()}if(x.cp)copy($("#"+x.cp));if(x.wa)wa($("#"+x.wa).value)});
+// ---- individual
+function dutyOf(p,a,b){const o=[];if(p.func!==T&&p.func!==F)return o;for(let w=weekStart(a);w<b;w+=7)for(const c of CIT)for(const s of slots(c.n,w))if(s.on===p&&s.b[0]>=a&&s.a[0]<b){const l=o.find(q=>q.c===c.n&&q.b[0]===s.a[0]&&q.b[1]===s.a[1]);if(l)l.b=s.b;else o.push({c:c.n,...s})}return o}
+function vI(){const p=by(psel)||st.equipe[0],ms=months();let cal="",tx=`*Escala de ${p.nome}*\n`;
+ for(const m of ms){const du=dutyOf(p,m.a,m.b),r=runs(p).map(([a,b])=>[Math.max(a,m.a),Math.min(b,m.b-1)]).filter(([a,b])=>a<=b);
+  tx+=`\n*${MS[m.m]} ${m.y}*\nFolgas: ${r.length?r.map(([a,b])=>DS[wd(a)]+" "+dm(a)+(b>a?" a "+DS[wd(b)]+" "+dm(b):"")).join("; "):"nenhuma lançada"}\n`;
+  if(p.func===T||p.func===F)tx+="Plantões:"+(du.length?"\n"+du.map(s=>`${per(s)} (${s.c})`).join("\n"):" nenhum")+"\n";
+  cal+=`<h3>${MS[m.m]} ${m.y}</h3><div class="cal">${DS.map(x=>`<div class="h">${x}</div>`).join("")}${"<span></span>".repeat(wd(m.a))}`;
+  for(let d=m.a;d<m.b;d++){const f=off(p,d),q=!f&&du.some(s=>s.a[0]<=d&&s.b[0]>=d);cal+=`<div class="${f?"f":q?"p":""}"><b>${dt(d).getUTCDate()}</b>${f?"<br>Folga":q?"<br>Plantão":""}</div>`}cal+="</div>"}
+ tx+="\nNos demais dias: sobreaviso.";
+ $("#m").innerHTML=`<div class="bar">${mbar()}<select id="ps" aria-label="Funcionário">${st.equipe.map(x=>`<option value="${x.id}" ${x===p?"selected":""}>${esc(x.nome)}</option>`).join("")}</select></div><div class="two"><div class="card pad">${cal}</div><div class="card pad"><h3>Mensagem para o funcionário</h3>${box("mi",tx)}</div></div>`}
+// ---- equipe
+function vE(){const cs=v=>`<option value=""></option>`+CIT.map(c=>`<option ${c.n===v?"selected":""}>${c.n}</option>`).join("");
+ const num=(k,l,a,b)=>`<label>${l}<br><input type="number" data-cfg="${k}" min="${a}" max="${b}" value="${st.cfg[k]}" style="width:90px"></label>`;
+ $("#m").innerHTML=`<div class="card pad" style="margin-bottom:16px"><h3>Regras</h3><div class="bar" style="gap:22px;margin:0"><label>Dia da troca de plantão<br><select data-cfg="dia">${DL.map((d,i)=>`<option value="${i}" ${i===st.cfg.dia?"selected":""}>${d}</option>`).join("")}</select></label>${num("hora","Hora da troca",0,23)}${num("folgasMes","Folgas por mês",0,31)}${num("minAj","Mínimo de ajudantes no fim de semana",0,20)}</div></div><div class="card scroll"><table><thead><tr><th>Nome</th><th>Função</th><th>Cidade</th><th>Telefone</th><th></th></tr></thead><tbody>${st.equipe.map(p=>`<tr data-e="${p.id}"><td><input data-f="nome" aria-label="Nome" value="${esc(p.nome)}"></td><td><select data-f="func" aria-label="Função">${Object.entries(RN).map(([k,v])=>`<option value="${k}" ${k===p.func?"selected":""}>${v}</option>`).join("")}</select></td><td>${p.func===F?CIT.map(c=>`<label style="display:inline-block;margin-right:10px"><input type="checkbox" data-cb="${c.n}" ${p.cobre.includes(c.n)?"checked":""}> ${c.n}</label>`).join(""):`<select data-f="cidade" aria-label="Cidade">${cs(p.cidade)}</select>`}</td><td><input data-f="tel" aria-label="Telefone" type="tel" placeholder="(16) 90000-0000" value="${esc(p.tel)}"></td><td><button data-rm="${p.id}">Remover</button></td></tr>`).join("")}</tbody></table></div><div class="bar" style="margin-top:12px"><button id="add">Incluir funcionário</button></div>`}
+$("#m").addEventListener("change",e=>{const t=e.target,x=t.dataset;if(t.id==="ps"){psel=t.value;return vI()}
+ if(x.cfg){const lo=+(t.min||0),hi=+(t.max||6);const v=Math.round(+t.value);snap();if(t.value!==""&&v>=lo&&v<=hi)st.cfg[x.cfg]=v;if(x.cfg==="dia")st.trocas={};wsel=weekStart(wsel);save();return vE()}
+ const r=t.closest("[data-e]");if(!r)return;const p=by(r.dataset.e);snap();if(x.cb)p.cobre=t.checked?[...p.cobre,x.cb]:p.cobre.filter(c=>c!==x.cb);else if(x.f==="nome"){p.nome=t.value.trim()||p.nome;t.value=p.nome}else p[x.f]=t.value;save();if(x.f==="func")vE()});
+$("#m").addEventListener("click",e=>{if(e.target.id==="add"){snap();st.equipe.push({id:"p"+Date.now(),nome:"Novo funcionário",func:T,cidade:"",cobre:[],tel:""});load();save();vE();const i=document.querySelectorAll('[data-f="nome"]');i[i.length-1].select()}
+ const r=e.target.dataset?.rm;if(r)ask(`<h3>Remover ${esc(by(r).nome)}?</h3><p>As folgas dessa pessoa também saem da escala.</p>${btns("Remover")}`,()=>{snap();st.equipe=st.equipe.filter(p=>p.id!==r);load();store();vE()})});
+$("#bk").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:"application/json"}));a.download="teamtrack-escala-"+iso(TODAY)+".json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2e3)};
+$("#rs").onclick=()=>$("#fi").click();$("#fi").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const x=JSON.parse(await f.text());if(!Array.isArray(x.equipe)||!x.cfg||!x.folgas)throw 0;snap();st=x;st.inverte??={};st.trocas??={};load();save();draw();toast("Cópia aberta.")}catch(_){toast("Este arquivo não é uma cópia da escala do TeamTrack.")}};
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab==="folgas"&&!dr)vF()},150)});
+draw();
+</script></body></html>
