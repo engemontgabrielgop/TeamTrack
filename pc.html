@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TeamTrack PRO</title>
-<link rel="icon" href="icone-192.png"><link rel="stylesheet" href="base.css?v=2">
+<link rel="icon" href="icone-192.png"><link rel="stylesheet" href="base.css?v=3">
 <style>
 header{padding:8px 16px;gap:6px;flex-wrap:wrap}header .marca{flex:none}.marca svg{height:16px}header .eng{height:11px;margin:0 auto 0 10px}
 header .btn,header .btn2{padding:6px 10px;font-size:13px;border-radius:10px}header .ativo{background:var(--texto);color:#fff;border-color:var(--texto)}
@@ -65,7 +65,7 @@ dialog.xl{width:min(1000px,calc(100vw - 32px))}
 </head>
 <body><div id="app"><div class="centro">Carregando...</div></div>
 <script type="module">
-import * as C from './comum.js?v=2';
+import * as C from './comum.js?v=3';
 const { $, h, aviso, toast, br, isoLocal, dois, chave, semAcento, MESES, SEMANA, diasNoMes, diaSemana, nomeMes, mesDe, somaMes, curto, primeiro, hora, CIDADES, MODO_PADRAO, FUNCOES, ORDEM_FUNCAO, CODIGOS, fora, msgErro, marca, engemont, rodape, comecar, sair, botoesImagem, criarLogin, esperar } = C;
 const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', LEAF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
 const script = (url, ok) => ok() ? Promise.resolve() : new Promise((res, no) => document.head.append(h('script', { src: url, onload: res, onerror: () => no({ code: 'unavailable' }) })));
@@ -574,7 +574,7 @@ function escalaSemana() {
     const W = 900, lh = 30, Hh = 160 + plant.length * lh + 70 + folgas.length * lh + 60, k = 2, c = document.createElement('canvas'); c.width = W * k; c.height = Hh * k;
     const g = c.getContext('2d'); g.scale(k, k); g.fillStyle = '#fff'; g.fillRect(0, 0, W, Hh);
     const t = (x, y, s, tx, cor = '#111827', peso = '400', al = 'left') => { g.font = `${peso} ${s}px Arial, sans-serif`; g.fillStyle = cor; g.textAlign = al; g.fillText(tx, x, y); };
-    g.font = '900 24px Arial'; const w1 = g.measureText('TEAM').width, w2 = g.measureText('TRACK ').width; t(30, 46, 24, 'TEAM', '#111827', '900'); t(30 + w1 + 6, 46, 24, 'TRACK ', '#B91C1C', '900'); t(30 + w1 + 6 + w2, 46, 24, 'PRO', '#111827', '900');
+    C.desenharMarca(g, 30, 27, 19);
     t(W - 30, 46, 18, titulo, '#111827', '700', 'right'); g.fillStyle = '#B91C1C'; g.fillRect(30, 62, W - 60, 3);
     let y = 100; t(30, y, 18, 'Plantão', '#B91C1C', '700'); y += 12;
     g.fillStyle = '#1F2937'; g.fillRect(30, y, W - 60, 28); t(40, y + 19, 13, 'CIDADE', '#fff', '700'); t(270, y + 19, 13, 'PLANTÃO DA SEMANA', '#fff', '700'); t(470, y + 19, 13, 'COBERTURAS', '#fff', '700'); y += 28;
@@ -646,7 +646,7 @@ function imagemPessoa(p, e) {
   const n = diasNoMes(mes), W = 900, celH = 96, prim = diaSemana(mes, 1), semanas = Math.ceil((prim + n) / 7), top = 190, Hh = top + 40 + semanas * celH + 150, k = 2, c = document.createElement('canvas');
   c.width = W * k; c.height = Hh * k; const g = c.getContext('2d'); g.scale(k, k); g.fillStyle = '#fff'; g.fillRect(0, 0, W, Hh);
   const t = (x, y, s, txt, cor = '#111827', peso = '400', al = 'left') => { g.font = `${peso} ${s}px Arial, sans-serif`; g.fillStyle = cor; g.textAlign = al; g.fillText(txt, x, y); };
-  g.font = '900 26px Arial'; const w1 = g.measureText('TEAM').width, w2 = g.measureText('TRACK ').width; t(30, 50, 26, 'TEAM', '#111827', '900'); t(30 + w1 + 6, 50, 26, 'TRACK ', '#B91C1C', '900'); t(30 + w1 + 6 + w2, 50, 26, 'PRO', '#111827', '900');
+  C.desenharMarca(g, 30, 30, 20);
   t(W - 30, 48, 20, `Escala de ${nomeMes(mes)}`, '#111827', '700', 'right'); g.fillStyle = '#B91C1C'; g.fillRect(30, 66, W - 60, 4);
   t(30, 110, 26, p.nome, '#111827', '700'); t(30, 142, 18, `${FUNCOES[p.funcao || 'outro']}${p.cidade ? ' · ' + p.cidade : ''}${p.re ? ' · RE ' + p.re : ''}`, '#4B5563');
   const cw = (W - 60) / 7; SEMANA.forEach((s, i) => { g.fillStyle = '#1F2937'; g.fillRect(30 + i * cw, top - 30, cw - 2, 30); t(30 + i * cw + cw / 2, top - 9, 15, s, '#fff', '700', 'center'); });
@@ -671,7 +671,7 @@ function imagemCidade(cid, e) {
   const n = diasNoMes(mes), lista = ordenar(ativos().filter(p => p.cidade === cid || (p.funcao === 'folguista' && (p.cobre || []).includes(cid)))), nomeW = 230, cw = 26, W = nomeW + n * cw + 60, top = 120, lh = 30, Hh = top + 34 + lista.length * lh + 90, k = 2, c = document.createElement('canvas');
   c.width = W * k; c.height = Hh * k; const g = c.getContext('2d'); g.scale(k, k); g.fillStyle = '#fff'; g.fillRect(0, 0, W, Hh);
   const t = (x, y, s, txt, cor = '#111827', peso = '400', al = 'left') => { g.font = `${peso} ${s}px Arial, sans-serif`; g.fillStyle = cor; g.textAlign = al; g.fillText(txt, x, y); };
-  t(30, 46, 24, 'TEAMTRACK PRO', '#B91C1C', '900'); t(W - 30, 46, 18, `${cid} · ${nomeMes(mes)}`, '#111827', '700', 'right'); g.fillStyle = '#B91C1C'; g.fillRect(30, 62, W - 60, 3);
+  C.desenharMarca(g, 30, 27, 19); t(W - 30, 46, 18, `${cid} · ${nomeMes(mes)}`, '#111827', '700', 'right'); g.fillStyle = '#B91C1C'; g.fillRect(30, 62, W - 60, 3);
   for (let d = 1; d <= n; d++) { const x = 30 + nomeW + (d - 1) * cw, s = diaSemana(mes, d); g.fillStyle = s === 0 || s === 6 ? '#9CA3AF' : '#1F2937'; g.fillRect(x, top - 34, cw - 1, 34); t(x + cw / 2, top - 19, 11, String(d), '#fff', '700', 'center'); t(x + cw / 2, top - 6, 9, SEMANA[s][0], '#fff', '400', 'center'); }
   lista.forEach((p, i) => { const y = top + i * lh; if (i % 2) { g.fillStyle = '#F9FAFB'; g.fillRect(30, y, W - 60, lh); }
     t(36, y + 20, 13, curto(p.nome), '#111827', '700');
@@ -735,7 +735,8 @@ function editar(p) {
 async function ativarCelular(p) {
   if (!online()) return;
   if (!await aviso('Ativar celular', `Vou gerar um código para ligar o celular de ${curto(p.nome)} ao TeamTrack. Se ele já tinha um celular ativado, o antigo para de enviar.`, [['Gerar código', true], ['Cancelar', false]])) return;
-  const cod = String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000)), senha = [...crypto.getRandomValues(new Uint8Array(18))].map(x => x.toString(16).padStart(2, '0')).join('');
+  // 8 letras e números, sem os que confundem (0, O, 1, I, L): não dá para adivinhar em 30 minutos.
+  const ALFA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', cod = [...crypto.getRandomValues(new Uint32Array(8))].map(x => ALFA[x % ALFA.length]).join(''), senha = [...crypto.getRandomValues(new Uint8Array(18))].map(x => x.toString(16).padStart(2, '0')).join('');
   const email = `cel.${p.id.toLowerCase()}.${Date.now()}@${C.config.projectId}.firebaseapp.com`;
   try {
     const uid = await criarLogin(email, senha), antigos = (await C.F.getDocs(C.F.query(col('tt_dispositivos'), C.F.where('pessoa', '==', p.id)))).docs;
@@ -745,6 +746,8 @@ async function ativarCelular(p) {
     b.set(ref('tt_ativacoes', cod), { email, senha, pessoa: p.id, nome: p.nome, uid, projeto: C.config.projectId, expira: C.F.Timestamp.fromDate(new Date(Date.now() + 30 * 6e4)) });
     b.update(ref('tt_pessoas', p.id), { ativado_em: new Date().toISOString() });
     await b.commit();
+    // Apaga os códigos vencidos que ninguém usou.
+    C.F.getDocs(C.F.query(col('tt_ativacoes'), C.F.where('expira', '<', C.F.Timestamp.fromDate(new Date())))).then(s => s.docs.forEach(x => C.F.deleteDoc(x.ref))).catch(e => console.error(e));
   } catch (e) { return aviso('Não foi possível gerar o código', msgErro(e)); }
   const link = new URL('tecnico.html', location.href).href;
   const d = janela(`Código de ativação · ${curto(p.nome)}`, '', h('div', { class: 'codigo', 'aria-label': 'Código ' + cod.split('').join(' ') }, cod), h('p', { class: 'dica', style: 'text-align:center' }, 'Vale por 30 minutos e só uma vez.'),
@@ -817,7 +820,7 @@ function arquivar() {
 
 /* ---------- acessos da coordenação ---------- */
 function telaAcessos() {
-  const nome = campo('Nome', { required: true }), email = campo('E-mail', { type: 'email', required: true }), senha = campo('Senha inicial (mínimo 6)', { type: 'password', minLength: 6, required: true, autocomplete: 'new-password' });
+  const nome = campo('Nome', { required: true }), email = campo('E-mail', { type: 'email', required: true }), senha = campo('Senha inicial (mínimo 8)', { type: 'password', minLength: 8, required: true, autocomplete: 'new-password' });
   const btn = h('button', { class: 'btn' }, 'Criar acesso'), lista = h('div', {});
   const d = janela('Acessos da coordenação', 'grande', h('p', { class: 'dica' }, 'Quem entra no painel do computador. Só o dono pode criar ou bloquear. Os técnicos não precisam de acesso: o celular é ligado pelo código de ativação.'),
     h('form', { onsubmit: e => { e.preventDefault(); ocupado(btn, async () => { if (!online()) return; const uid = await criarLogin(email.i.value.trim().toLowerCase(), senha.i.value); await C.F.setDoc(ref('tt_usuarios', uid), { nome: nome.i.value.trim(), email: email.i.value.trim().toLowerCase(), ativo: true, criado_em: new Date().toISOString() }); aviso('Acesso criado', `${nome.i.value.trim()} já pode entrar com o e-mail ${email.i.value.trim()}.`); for (const x of [nome, email, senha]) x.i.value = ''; }); } },
@@ -833,16 +836,18 @@ function desenhar() {
   if (vista !== 'mapa') { pararMapa(); pararMapa = () => {}; mapa = null; }
   ({ escala: telaEscala, plantao: telaPlantao, envio: telaEnvio, pessoas: telaPessoas, mapa: () => { if (!mapa) telaMapa(); } }[vista])();
 }
+// O histórico de localização fica de fora: ele tem o próprio "Arquivar histórico", no Mapa.
+const COLECOES = ['tt_pessoas', 'tt_escala', 'tt_agenda', 'tt_config', 'tt_dispositivos', 'tt_usuarios'];
 comecar({ aoEntrar(eu) {
   EU = eu;
   const nav = (v, r) => h('button', { class: 'btn2', type: 'button', 'data-v': v, onclick: () => { vista = v; desenhar(); } }, r);
-  $('#app').replaceChildren(h('header', {}, marca(), engemont(), nav('escala', 'Escala de folga'), nav('plantao', 'Plantão'), nav('envio', 'Enviar escala'), nav('mapa', 'Mapa'), nav('pessoas', 'Pessoas'), h('button', { class: 'btn2', type: 'button', onclick: telaAcessos }, 'Acessos'), h('button', { class: 'btn2', type: 'button', onclick: sair }, 'Sair')),
+  $('#app').replaceChildren(h('header', {}, marca(), engemont(), nav('escala', 'Escala de folga'), nav('plantao', 'Plantão'), nav('envio', 'Enviar escala'), nav('mapa', 'Mapa'), nav('pessoas', 'Pessoas'), C.menu('Administração', h('button', { class: 'btn2', type: 'button', onclick: telaAcessos }, 'Acessos'), h('button', { class: 'btn2', type: 'button', onclick: () => C.baixarCopia('TeamTrack', COLECOES) }, 'Cópia de segurança')), h('button', { class: 'btn2', type: 'button', onclick: sair }, 'Sair')),
     h('main', { id: 'vista' }), rodape());
   const falha = e => aviso('Não foi possível carregar', msgErro(e));
   const p1 = C.F.onSnapshot(col('tt_pessoas'), s => { pessoas = new Map(ler(s).map(p => [p.id, p])); if (vista !== 'mapa') desenhar(); }, falha);
   const p2 = C.F.onSnapshot(ref('tt_config', 'geral'), s => { cfg = { cidades: {}, ...(s.data() || {}) }; }, falha);
   const p3 = C.F.onSnapshot(ref('tt_escala', mesDe()), s => { escHoje = { ...vazio(), ...(s.data() || {}) }; }, () => {});
-  ouvirMes(); desenhar();
+  ouvirMes(); desenhar(); setTimeout(() => C.lembrarCopia('TeamTrack', COLECOES), 4000);
   addEventListener('beforeunload', e => { if (sujos.size) { salvar(); e.preventDefault(); } });
   addEventListener('keydown', ev => { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z' && vista === 'escala' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') && !document.querySelector('dialog[open]')) { ev.preventDefault(); desfazer(); } });
   return () => { p1(); p2(); p3(); Object.values(ouvindo).forEach(f => f()); pararMapa(); };
