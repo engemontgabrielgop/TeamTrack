@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TeamTrack PRO</title>
-<link rel="icon" href="icone-192.png"><link rel="stylesheet" href="base.css?v=3">
+<link rel="icon" href="icone-192.png?v=4"><link rel="stylesheet" href="base.css?v=4">
 <style>
 header{padding:8px 16px;gap:6px;flex-wrap:wrap}header .marca{flex:none}.marca svg{height:16px}header .eng{height:11px;margin:0 auto 0 10px}
 header .btn,header .btn2{padding:6px 10px;font-size:13px;border-radius:10px}header .ativo{background:var(--texto);color:#fff;border-color:var(--texto)}
@@ -51,21 +51,22 @@ dialog.xl{width:min(1000px,calc(100vw - 32px))}
 .mini{padding:4px 9px!important;font-size:12px!important;border-radius:8px!important}
 .seg{display:inline-flex;gap:4px;align-items:center;background:var(--campo);border-radius:12px;padding:3px}.seg button{border:0;background:transparent;padding:6px 11px;border-radius:9px;font-weight:700;font-size:12.5px;display:inline-flex;gap:6px;align-items:center}.seg button.on{background:var(--texto);color:#fff}.seg span{font-size:12px;font-weight:700;padding:0 4px 0 8px;color:var(--medio)}.seg i{width:16px;height:9px;border-radius:5px;display:inline-block}
 .wkgrid{display:grid;grid-template-columns:1fr 240px;gap:10px}.wk{display:grid;grid-template-columns:150px repeat(7,minmax(110px,1fr));gap:6px}
-.wkh{font-weight:800;text-align:center;font-size:13px;padding:4px 0}.wkh small{display:block;font-weight:600;color:var(--primaria);font-size:10.5px;min-height:13px}.wkh.fds{color:var(--primaria)}
-.wka{grid-column:1/-1;font-weight:800;color:#fff;background:var(--primaria);border-radius:8px;padding:4px 10px;font-size:12px;width:max-content;margin-top:6px}
-.wkc{background:#1F2937;color:#fff;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;justify-content:center}.wkc small{color:#9CA3AF;font-size:11px}
-.wkd{background:var(--branco);border:1px solid var(--linha);border-radius:10px;padding:6px;min-height:70px;cursor:pointer}.wkd.fds{background:#FAFAFA}.wkd.ruim{border:2px solid var(--alerta);background:#FEF2F2}.wkd.alvo{outline:3px dashed var(--primaria);outline-offset:-3px}
-.wkcard{background:var(--primaria);color:#fff;border-radius:8px;padding:5px 8px;font-weight:800;font-size:12.5px;display:flex;justify-content:space-between;align-items:center;cursor:grab;box-shadow:0 1px 2px #0003}.wkcard.cob{background:#F59E0B;color:#111827}.wkcard small{font-size:10px;font-weight:700}
+.wkh{font-weight:800;text-align:center;font-size:13px;padding:4px 0}.wkh small{display:block;font-weight:400;color:var(--medio);font-size:11px;min-height:13px}
+.wka{grid-column:1/-1;font-weight:800;color:var(--texto);background:#D8DCE1;border-radius:8px;padding:5px 12px;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;margin-top:6px}
+.wkc{background:#EAECEF;color:var(--texto);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column}.wkc small{color:var(--medio);font-size:11.5px}
+.wkd{background:#fff;border:1px solid var(--linha);border-radius:10px;padding:6px;min-height:70px;cursor:pointer}.wkd.fds{background:#F0F1F4}.wkd.ruim{border:2px solid var(--alerta);background:#FEF2F2}.wkd.alvo{outline:3px dashed #4B5563;outline-offset:-3px}
+.wkcard{background:#B3BAC5;border:1px solid #9AA3B0;color:#111827;border-radius:8px;padding:5px 8px;font-weight:700;font-size:12.5px;line-height:1.25;cursor:grab}.wkcard.cob{background:#E4E7EB;border-color:#C4C9D1}.wkcard small{display:block;font-size:11px;font-weight:400;color:#374151;margin-top:1px}
+.wkfolga{font-size:11px;line-height:1.35;color:#374151;margin:5px 2px 0}.wkleg{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:#374151}.wkleg i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;background:#B3BAC5;border:1px solid #9AA3B0}.wkleg i.cob{background:#E4E7EB;border-color:#C4C9D1}
 .wkvazio{border:2px dashed #FCA5A5;color:var(--alerta);border-radius:8px;padding:4px 8px;font-weight:700;font-size:12px;text-align:center}.wkerro{color:var(--alerta);font-size:11px;font-weight:800;margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}.chip{font-size:10.5px;font-weight:700;border-radius:20px;padding:1px 7px;background:#DBEAFE;color:#1E40AF}.chip.cFC{background:#FEF9C3;color:#854D0E}.chip.cFE{background:#FEF3C7;color:#92400E}.chip.cAF{background:#E5E7EB;color:#374151}
-.wkside{background:var(--branco);border:1px solid var(--linha);border-radius:14px;padding:12px;align-self:start}.wkpess{background:#FEE2E2;color:#991B1B;border-radius:8px;padding:4px 8px;font-weight:700;font-size:12px;cursor:grab}
+.wkside{background:var(--branco);border:1px solid var(--linha);border-radius:14px;padding:12px;align-self:start}.wkpess{background:#E5E7EB;border:1px solid #C4C9D1;color:var(--texto);border-radius:8px;padding:4px 8px;font-weight:700;font-size:12px;cursor:grab}
 
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 </head>
 <body><div id="app"><div class="centro">Carregando...</div></div>
 <script type="module">
-import * as C from './comum.js?v=3';
+import * as C from './comum.js?v=4';
 const { $, h, aviso, toast, br, isoLocal, dois, chave, semAcento, MESES, SEMANA, diasNoMes, diaSemana, nomeMes, mesDe, somaMes, curto, primeiro, hora, CIDADES, MODO_PADRAO, FUNCOES, ORDEM_FUNCAO, CODIGOS, fora, msgErro, marca, engemont, rodape, comecar, sair, botoesImagem, criarLogin, esperar } = C;
 const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', LEAF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
 const script = (url, ok) => ok() ? Promise.resolve() : new Promise((res, no) => document.head.append(h('script', { src: url, onload: res, onerror: () => no({ code: 'unavailable' }) })));
@@ -453,6 +454,8 @@ function porPlantao(cid, m, d, pid) {
   (e.plantao[cid] ||= {})[d] = { p: pid, t, c: !!pid && pid !== t };
   marcarSujoM(m, x.p, pid);
 }
+// Quem não trabalha no dia, escrito por extenso embaixo do plantonista: folga, férias ou afastamento.
+const textoFora = (e, l, d) => { const g = new Map(); for (const p of l) { const k = codigo(e, p.id, d), r = k === 'FE' ? 'Férias' : k === 'AF' ? 'Afastado' : 'Folga'; if (!g.has(r)) g.set(r, []); g.get(r).push(p); } return [...g]; };
 function telaPlantao() {
   if (!semana) semana = sextaDe(new Date());
   const m = $('#vista'), dias = diasSemana(), ms = [...new Set(dias.map(x => x.m))];
@@ -479,9 +482,9 @@ function telaPlantao() {
         const ruim = !p || folgando; if (ruim) semProb++;
         const cel = h('div', { class: 'wkd' + (ruim ? ' ruim' : '') + (x.s === 0 || x.s === 6 ? ' fds' : ''), title: 'Clique para escolher · arraste um nome para cá',
           onclick: () => escolherDia(cid, x) },
-          p ? h('div', { class: 'wkcard' + (pl.c ? ' cob' : ''), draggable: 'true', 'data-pid': p.id, title: `${p.nome}${pl.c ? ' · cobrindo ' + nome2(pessoas.get(pl.t)?.nome) : ''}\nArraste para outro dia ou cidade` }, h('span', {}, nome2(p.nome)), h('small', {}, pl.c ? 'cobre' : '')) : h('div', { class: 'wkvazio' }, 'Sem plantão'),
+          p ? h('div', { class: 'wkcard' + (pl.c ? ' cob' : ''), draggable: 'true', 'data-pid': p.id, title: `${p.nome}${pl.c ? ' · cobrindo ' + nome2(pessoas.get(pl.t)?.nome) : ''}\nArraste para outro dia ou cidade` }, h('span', {}, nome2(p.nome)), pl.c && h('small', {}, pessoas.get(pl.t) ? `no lugar de ${primeiro(pessoas.get(pl.t).nome)}` : 'cobrindo')) : h('div', { class: 'wkvazio' }, 'Sem plantão'),
           folgando ? h('div', { class: 'wkerro' }, `⚠ ${primeiro(p.nome)} está de folga`) : null,
-          fora_.length ? h('div', { class: 'chips' }, fora_.map(g => { const k = codigo(e, g.id, x.d); return h('span', { class: 'chip c' + k, title: `${g.nome}: ${CODIGOS[k].nome}` }, primeiro(g.nome)); })) : null);
+          textoFora(e, fora_, x.d).map(([rot, l]) => h('div', { class: 'wkfolga' }, `${rot}: `, l.map((g, i) => h('span', { title: `${g.nome}: ${CODIGOS[codigo(e, g.id, x.d)].nome}` }, (i ? ', ' : '') + primeiro(g.nome))))));
         cel.addEventListener('dragover', ev => { ev.preventDefault(); cel.classList.add('alvo'); });
         cel.addEventListener('dragleave', () => cel.classList.remove('alvo'));
         cel.addEventListener('drop', ev => { ev.preventDefault(); cel.classList.remove('alvo'); const pid = ev.dataTransfer.getData('text/plain'); if (pid && pessoas.has(pid)) { porPlantao(cid, x.m, x.d, pid); telaPlantao(); } });
@@ -497,9 +500,9 @@ function telaPlantao() {
   m.replaceChildren(
     h('div', { class: 'barra', style: 'justify-content:space-between' },
       h('div', { class: 'barra' }, h('button', { class: 'btn2', type: 'button', 'aria-label': 'Semana anterior', onclick: () => nav(-1) }, '◀'), h('span', { class: 'mes', style: 'min-width:250px' }, `Semana ${dm(semana)} a ${dm(fim)}`), h('button', { class: 'btn2', type: 'button', 'aria-label': 'Próxima semana', onclick: () => nav(1) }, '▶'),
-        h('button', { class: 'btn2', type: 'button', onclick: () => { semana = sextaDe(new Date()); telaPlantao(); } }, 'Esta semana'), h('small', { id: 'st', style: 'color:var(--medio)' }), semProb ? h('span', { class: 'aviso-faixa', style: 'padding:4px 10px' }, `${semProb} ${semProb === 1 ? 'dia com problema' : 'dias com problema'}`) : h('span', { style: 'color:var(--ok);font-weight:700' }, '✓ Semana completa')),
+        h('button', { class: 'btn2', type: 'button', onclick: () => { semana = sextaDe(new Date()); telaPlantao(); } }, 'Esta semana'), h('small', { id: 'st', style: 'color:var(--medio)' }), semProb ? h('span', { class: 'aviso-faixa', style: 'padding:4px 10px' }, `${semProb} ${semProb === 1 ? 'dia com problema' : 'dias com problema'}`) : h('span', { style: 'color:var(--medio);font-weight:700' }, '✓ Semana completa')),
       h('div', { class: 'barra' }, ger, h('button', { class: 'btn2', type: 'button', onclick: escalaSemana }, 'Escala da semana (grupo)'), h('button', { class: 'btn2', type: 'button', onclick: ajustesPlantao }, 'Ajustes'), h('button', { class: 'btn', type: 'button', onclick: mensagemCliente }, 'Mensagem para o cliente'))),
-    cidadesPlantao().length ? h('div', { class: 'wkgrid' }, h('div', { class: 'caixa', style: 'padding:10px' }, grade), lateral) : h('div', { class: 'caixa', style: 'padding:20px' }, h('p', { class: 'dica' }, 'Cadastre os técnicos em "Pessoas", com a função e a cidade, para montar o plantão.')));
+    cidadesPlantao().length ? h('div', { class: 'wkgrid' }, h('div', { class: 'caixa', style: 'padding:10px' }, grade, h('div', { class: 'wkleg' }, h('span', {}, h('i', {}), 'Plantonista da semana'), h('span', {}, h('i', { class: 'cob' }), 'No lugar de outro'))), lateral) : h('div', { class: 'caixa', style: 'padding:20px' }, h('p', { class: 'dica' }, 'Cadastre os técnicos em "Pessoas", com a função e a cidade, para montar o plantão.')));
 }
 function escolherDia(cid, x) {
   const e = E[x.m], pl = e.plantao?.[cid]?.[x.d] || {}, [, cids] = AREAS.find(([, l]) => l.includes(cid)) || [0, [cid]];
@@ -841,7 +844,7 @@ const COLECOES = ['tt_pessoas', 'tt_escala', 'tt_agenda', 'tt_config', 'tt_dispo
 comecar({ aoEntrar(eu) {
   EU = eu;
   const nav = (v, r) => h('button', { class: 'btn2', type: 'button', 'data-v': v, onclick: () => { vista = v; desenhar(); } }, r);
-  $('#app').replaceChildren(h('header', {}, marca(), engemont(), nav('escala', 'Escala de folga'), nav('plantao', 'Plantão'), nav('envio', 'Enviar escala'), nav('mapa', 'Mapa'), nav('pessoas', 'Pessoas'), C.menu('Administração', h('button', { class: 'btn2', type: 'button', onclick: telaAcessos }, 'Acessos'), h('button', { class: 'btn2', type: 'button', onclick: () => C.baixarCopia('TeamTrack', COLECOES) }, 'Cópia de segurança')), h('button', { class: 'btn2', type: 'button', onclick: sair }, 'Sair')),
+  $('#app').replaceChildren(h('header', {}, marca(), engemont(), nav('escala', 'Escala de folga'), nav('plantao', 'Plantão'), nav('envio', 'Enviar escala'), nav('mapa', 'Mapa'), nav('pessoas', 'Pessoas'), C.menu('Configurações', h('button', { class: 'btn2', type: 'button', onclick: telaAcessos }, 'Acessos'), h('button', { class: 'btn2', type: 'button', onclick: () => C.baixarCopia('TeamTrack', COLECOES) }, 'Cópia de segurança')), h('button', { class: 'btn2', type: 'button', onclick: sair }, 'Sair')),
     h('main', { id: 'vista' }), rodape());
   const falha = e => aviso('Não foi possível carregar', msgErro(e));
   const p1 = C.F.onSnapshot(col('tt_pessoas'), s => { pessoas = new Map(ler(s).map(p => [p.id, p])); if (vista !== 'mapa') desenhar(); }, falha);
