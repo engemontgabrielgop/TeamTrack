@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TeamTrack PRO</title>
-<link rel="icon" href="icone-192.png?v=8"><link rel="stylesheet" href="base.css?v=8">
+<link rel="icon" href="icone-192.png?v=9"><link rel="stylesheet" href="base.css?v=9">
 <style>
 header{padding:9px 16px;gap:6px;flex-wrap:wrap}header .marca{flex:none;margin-right:auto}.marca svg{height:18px}
 header .btn,header .btn2{padding:6px 10px;font-size:13px;border-radius:10px}header .ativo{background:var(--texto);color:#fff;border-color:var(--texto)}
@@ -77,7 +77,7 @@ dialog.travada[open]{display:flex;flex-direction:column;padding:0;overflow:hidde
 </head>
 <body><div id="app"><div class="centro">Carregando...</div></div>
 <script type="module">
-import * as C from './comum.js?v=8';
+import * as C from './comum.js?v=9';
 const { $, h, aviso, toast, br, isoLocal, dois, chave, semAcento, MESES, SEMANA, diasNoMes, diaSemana, nomeMes, mesDe, somaMes, curto, primeiro, hora, CIDADES, MODO_PADRAO, FUNCOES, ORDEM_FUNCAO, CODIGOS, fora, msgErro, marca, rodape, comecar, sair, botoesImagem, criarLogin, esperar } = C;
 const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', LEAF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
 const script = (url, ok) => ok() ? Promise.resolve() : new Promise((res, no) => document.head.append(h('script', { src: url, onload: res, onerror: () => no({ code: 'unavailable' }) })));
@@ -608,18 +608,18 @@ async function imagemPlantao(a, b) {
     x.coord.forEach((s, i) => { const cy = y + 13 + i * 40 + 20; if (x.coord.length > 1) t(periodo(s), 345, cy, 22, '#374151', 400, 200); t(nome2(s.p.nome), x.coord.length > 1 ? 560 : 400, cy, 28, '#111827', 800, 290); t(telDe(s.p), X[3], cy, 23, '#111827', 700, W - M - X[3] - 8); }); y += altCo + 16;
   }
   for (const ar of x.areas) {
-    const tom = TOM[ar.nome === 'Área 2' ? 'a2' : 'a1'], ini = y, alt = altAr(ar);
-    caixa(M, y, W - 2 * M, 50, tom[3]); t(ar.nome.toUpperCase(), X[0], y + 26, 27, tom[1], 800); y += 50;
+    const ini = y, alt = altAr(ar);
+    caixa(M, y, W - 2 * M, 50, '#C9CED6'); t(ar.nome.toUpperCase(), X[0], y + 26, 27, '#1F2937', 800); y += 50;
     const cab = (r, q, cor) => { caixa(M, y, W - 2 * M, 34, cor); [r, 'PERÍODO', q, 'TELEFONE'].forEach((s, i) => t(s, X[i], y + 18, 16, '#374151', 800)); y += 34; };
     const linha = (l, cid, seg, cor, novo) => { caixa(M, y, W - 2 * M, LH, cor); if (novo) caixa(M, y, W - 2 * M, 1.5, '#9CA3AF'); t(cid, X[0], y + LH / 2 + 1, 23, '#111827', 800, X[1] - X[0] - 14); t(seg, X[1], y + LH / 2 + 1, 23, '#374151', 400, X[2] - X[1] - 14); t(l ? nome2(l.nome) : 'Sem plantonista', X[2], y + LH / 2 + 1, 24, l ? '#111827' : '#B91C1C', 700, X[3] - X[2] - 14); t(telDe(l) || (l ? '-' : ''), X[3], y + LH / 2 + 1, 23, '#111827', 400, W - M - X[3] - 8); y += LH; };
-    if (ar.sol.length) { cab('SOLDADORES', 'NOME', TOM.so[0]); ar.sol.forEach(s => linha(s.p, cap(s.p.cidade), s.per, TOM.so[2], true)); }
-    if (ar.gas.length) { cab('GASISTAS', 'NOME', tom[0]); ar.gas.forEach(q => q.segs.forEach((s, i) => linha(s.p, i ? '' : cap(q.cid), periodo(s), tom[2], !i))); }
-    g.strokeStyle = tom[3]; g.lineWidth = 2; g.strokeRect(M + 1, ini + 1, W - 2 * M - 2, alt - 2); y += 18;
+    if (ar.sol.length) { cab('SOLDADORES', 'NOME', '#E5E7EB'); ar.sol.forEach(s => linha(s.p, cap(s.p.cidade), s.per, '#FFFFFF', true)); }
+    if (ar.gas.length) { cab('GASISTAS', 'NOME', '#E5E7EB'); ar.gas.forEach((q, j) => q.segs.forEach((s, i) => linha(s.p, i ? '' : cap(q.cid), periodo(s), j % 2 ? '#F6F7F9' : '#FFFFFF', !i))); }
+    g.strokeStyle = '#C9CED6'; g.lineWidth = 2; g.strokeRect(M + 1, ini + 1, W - 2 * M - 2, alt - 2); y += 18;
   }
   return c;
 }
 function mensagemCliente() {
-  const ini = isoLocal(semana), fim = isoLocal(somaDias(semana, 6)), txt = h('img', { alt: 'Plantão do período escolhido', hidden: true }), avisos = h('div', {}), pe = h('div', { class: 'pes2' }); let vez = 0, tela = null, mensagem = '';
+  const ini = isoLocal(semana), fim = isoLocal(somaDias(semana, 6)), txt = h('img', { alt: 'Plantão do período escolhido', hidden: true }), avisos = h('div', {}), pe = h('div', { class: 'pes2' }); let vez = 0, foto = null, mensagem = '';
   const de = campo('De', { type: 'date', value: ini, onchange: () => { if (de.i.value && ate.i.value && de.i.value > ate.i.value) ate.i.value = isoLocal(somaDias(new Date(de.i.value + 'T12:00'), 6)); montar(); } }), ate = campo('Até', { type: 'date', value: fim, onchange: () => montar() });
   const faixa = t => h('p', { class: 'aviso-faixa' }, t);
   async function montar() {
@@ -628,7 +628,7 @@ function mensagemCliente() {
     if (erro) { txt.hidden = true; travar(true); return avisos.replaceChildren(faixa(erro)); }
     const dias = diasEntre(a, b), ms = [...new Set(dias.map(x => x.m))]; ms.forEach(ouvir);
     if (ms.some(m => !E[m])) { txt.hidden = true; travar(true); avisos.replaceChildren(faixa('Carregando a escala do período...')); for (let i = 0; i < 60 && ms.some(m => !E[m]); i++) await new Promise(ok => setTimeout(ok, 150)); if (minha !== vez) return; if (ms.some(m => !E[m])) return avisos.replaceChildren(faixa('Não foi possível carregar a escala do período. Confira a internet e escolha a data de novo.')); }
-    const nova = await imagemPlantao(a, b); if (minha !== vez) return; tela = nova; mensagem = textoCliente(a, b); txt.src = tela.toDataURL('image/png'); txt.hidden = false; travar(false);
+    const nova = await imagemPlantao(a, b), arq = await new Promise(ok => nova.toBlob(ok, 'image/png')); if (minha !== vez) return; foto = arq; mensagem = textoCliente(a, b); txt.src = nova.toDataURL('image/png'); txt.hidden = false; travar(false);
     const cids = cidadesPlantao().flatMap(([, c]) => c), falta = juntar(dias, x => cids.some(c => !pessoas.has(E[x.m]?.plantao?.[c]?.[x.d]?.p)) ? { k: 1 } : null), co = coordenadores().length, semArea = soldadores().filter(p => !AREAS.some(([, l]) => l.includes(p.cidade)));
     const usados = new Set(dias.flatMap(x => cids.map(c => E[x.m]?.plantao?.[c]?.[x.d]?.p))), semTel = [...new Set([...dias.map(x => coordDaSemana(sextaDe(x.dt))), ...soldadores().filter(p => dias.some(x => !deFolga(E[x.m], p.id, x.d))), ...[...usados].map(i => pessoas.get(i))])].filter(p => p && !numeroZap(p.telefone));
     avisos.replaceChildren(...[falta.length && faixa(`Falta gasista de plantão em alguma cidade: ${falta.map(periodo).join(', ')}. Para montar, abra essa semana na tela Plantão e clique em "Gerar automático".`),
@@ -636,9 +636,10 @@ function mensagemCliente() {
       semArea.length && faixa(`Soldador sem cidade não aparece na imagem: ${semArea.map(p => nome2(p.nome)).join(', ')}. Complete em "Pessoas".`),
       semTel.length && faixa(`Sem telefone cadastrado: ${semTel.map(p => nome2(p.nome)).join(', ')}.`)].filter(Boolean));
   }
-  const emBlob = () => new Promise(ok => tela.toBlob(ok, 'image/png'));
-  pe.append(h('button', { class: 'btn envia', type: 'button', onclick: async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': emBlob() })]); toast('Imagem copiada. Cole no WhatsApp com Ctrl + V.'); } catch (e) { console.error(e); aviso('Não foi possível copiar', 'Este navegador não deixou copiar a imagem. Use "Baixar imagem" e anexe no WhatsApp.'); } } }, 'Copiar imagem'),
-    h('button', { class: 'btn2 envia', type: 'button', onclick: async () => { const u = URL.createObjectURL(await emBlob()); h('a', { href: u, download: `Plantao_${de.i.value}_a_${ate.i.value}.png` }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); } }, 'Baixar imagem'),
+  const umaCopia = () => Promise.race([navigator.clipboard.write([new ClipboardItem({ 'image/png': foto })]), new Promise((ok, nao) => setTimeout(() => nao(new Error('sem resposta')), 1500))]);
+  const copiar = async () => { for (let i = 0; ; i++) try { return await umaCopia(); } catch (e) { if (i >= 2 || e?.message !== 'sem resposta') throw e; } };
+  pe.append(h('button', { class: 'btn envia', type: 'button', onclick: async () => { try { await copiar(); toast('Imagem copiada. Cole no WhatsApp com Ctrl + V.'); } catch (e) { console.error(e); aviso('Não foi possível copiar', 'Este navegador não deixou copiar a imagem. Use "Baixar imagem" e anexe no WhatsApp.'); } } }, 'Copiar imagem'),
+    h('button', { class: 'btn2 envia', type: 'button', onclick: () => { const u = URL.createObjectURL(foto); h('a', { href: u, download: `Plantao_${de.i.value}_a_${ate.i.value}.png` }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); } }, 'Baixar imagem'),
     h('button', { class: 'btn2 envia', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(mensagem); toast('Texto copiado.'); } catch { aviso('Não foi possível copiar', 'O navegador não deixou copiar o texto.'); } } }, 'Copiar texto'), h('button', { class: 'btn2 fim', type: 'button', onclick: () => d.close() }, 'Fechar'));
   const d = janela('Enviar plantão', 'travada', h('div', { class: 'mio' }, h('div', { class: 'linha perio' }, de.el, ate.el, h('button', { class: 'btn2', type: 'button', title: 'Voltar para a semana que está na tela', onclick: () => { de.i.value = ini; ate.i.value = fim; montar(); } }, `Semana ${dm(semana)} a ${dm(somaDias(semana, 6))}`)), avisos, txt), pe);
   montar();
