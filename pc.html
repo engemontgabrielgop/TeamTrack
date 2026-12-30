@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TeamTrack PRO</title>
-<link rel="icon" href="icone-192.png?v=6"><link rel="stylesheet" href="base.css?v=6">
+<link rel="icon" href="icone-192.png?v=7"><link rel="stylesheet" href="base.css?v=7">
 <style>
 header{padding:9px 16px;gap:6px;flex-wrap:wrap}header .marca{flex:none;margin-right:auto}.marca svg{height:18px}
 header .btn,header .btn2{padding:6px 10px;font-size:13px;border-radius:10px}header .ativo{background:var(--texto);color:#fff;border-color:var(--texto)}
@@ -71,13 +71,13 @@ main>.tgrid,main>.wkgrid{flex:1 1 0;min-height:320px;grid-template-rows:minmax(0
 /* Mapa: nada rola além da lista */
 @media(min-width:900px){body.nomapa{overflow:hidden}body.nomapa #app{height:100vh;height:100dvh;min-height:0}body.nomapa main{overflow:hidden}.nomapa .mapa,.nomapa #mapa{min-height:0}.nomapa .lista-p{max-height:none;min-height:0}}
 .tdia.ruim::after{left:15px;bottom:-2px;width:4px;height:4px}.barra .rota-info{flex-basis:100%;min-height:18px}.barra select.quem{width:300px}.lista-p button.sel{background:#C4CAD4;box-shadow:inset 4px 0 0 var(--texto)}.lista-p button.sel small{color:#374151}
-dialog.travada[open]{display:flex;flex-direction:column;padding:0;overflow:hidden}.travada>h3{padding:18px 22px 0}.travada>.mio{flex:1;min-height:0;overflow:auto;padding:0 22px 14px}.travada>.pes2{display:flex;flex-wrap:wrap;gap:10px;padding:12px 22px;border-top:1px solid var(--linha)}.travada .fim{margin-left:auto}.travada textarea{height:52vh;min-height:180px;font-family:inherit;font-size:13px}
+dialog.travada[open]{display:flex;flex-direction:column;padding:0;overflow:hidden}.travada>h3{padding:18px 22px 0}.travada>.mio{flex:1;min-height:0;overflow:auto;padding:0 22px 14px}.travada>.pes2{display:flex;flex-wrap:wrap;gap:10px;padding:12px 22px;border-top:1px solid var(--linha)}.travada .fim{margin-left:auto}.travada .perio{align-items:flex-end;margin-bottom:10px}.travada .perio label{width:170px}.travada .aviso-faixa{margin:0 0 8px;padding:7px 12px}.travada textarea{height:46vh;min-height:180px;font-family:inherit;font-size:13px}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 </head>
 <body><div id="app"><div class="centro">Carregando...</div></div>
 <script type="module">
-import * as C from './comum.js?v=6';
+import * as C from './comum.js?v=7';
 const { $, h, aviso, toast, br, isoLocal, dois, chave, semAcento, MESES, SEMANA, diasNoMes, diaSemana, nomeMes, mesDe, somaMes, curto, primeiro, hora, CIDADES, MODO_PADRAO, FUNCOES, ORDEM_FUNCAO, CODIGOS, fora, msgErro, marca, rodape, comecar, sair, botoesImagem, criarLogin, esperar } = C;
 const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', LEAF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
 const script = (url, ok) => ok() ? Promise.resolve() : new Promise((res, no) => document.head.append(h('script', { src: url, onload: res, onerror: () => no({ code: 'unavailable' }) })));
@@ -104,9 +104,10 @@ const tecnicosDe = cidade => ativos().filter(p => (p.funcao === 'tecnico' || p.f
 
 /* ---------- gravação da escala ---------- */
 // A escala do mês fica num documento só; cada pessoa recebe também a sua agenda, que o celular lê.
+const horarioRastreio = () => ({ ...C.HORARIO, ...(cfg.rastreio || {}) });
 function agendaDe(e, pid, m = mes) {
   const pl = {}; for (const [c, dias] of Object.entries(e.plantao || {})) for (const [d, x] of Object.entries(dias || {})) if (x?.p === pid) pl[d] = x.c ? 'cobre ' + c : c;
-  return { pessoa: pid, mes: m, funcao: pessoas.get(pid)?.funcao || '', dias: e.dias?.[pid] || {}, convocado: e.convocado?.[pid] || {}, plantao: pl, atualizado: new Date().toISOString() };
+  return { pessoa: pid, mes: m, funcao: pessoas.get(pid)?.funcao || '', dias: e.dias?.[pid] || {}, convocado: e.convocado?.[pid] || {}, plantao: pl, horario: horarioRastreio(), atualizado: new Date().toISOString() };
 }
 function sujar(m, ...pids) { let s = SJ.get(m); if (!s) SJ.set(m, s = new Set()); pids.forEach(p => p && s.add(p)); }
 function agendarGravacao() { clearTimeout(tSalvar); tSalvar = setTimeout(salvar, 700); $('#st') && ($('#st').textContent = 'Salvando...'); }
@@ -543,7 +544,7 @@ function escolherDia(cid, x) {
 }
 // Coordenador de plantão: com um só cadastrado, é sempre ele. Com mais de um, vale o escolhido na semana.
 const coordenadores = () => ativos().filter(p => p.funcao === 'coordenador').sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
-const coordDaSemana = () => { const l = coordenadores(); return l.find(p => p.id === cfg.coord_semana?.[isoLocal(semana)]) || l[0]; };
+const coordDaSemana = (s = semana) => { const l = coordenadores(); return l.find(p => p.id === cfg.coord_semana?.[isoLocal(s)]) || l[0]; };
 function escolhaCoord() {
   const l = coordenadores(); if (l.length < 2) return null;
   const s = h('select', { 'aria-label': 'Coordenador de plantão da semana', title: 'Coordenador de plantão da semana', style: 'width:auto', onchange: async () => {
@@ -554,35 +555,48 @@ function escolhaCoord() {
 const comTel = p => { const n = numeroZap(p.telefone); return nome2(p.nome) + (n ? ' · ' + mostraZap(n) : ''); };
 const periodo = s => +s.a === +s.b ? dm(s.a) : `${dm(s.a)} a ${dm(s.b)}`;
 const soldadores = () => ativos().filter(p => p.funcao === 'soldador').sort((a, b) => CIDADES.indexOf(a.cidade) - CIDADES.indexOf(b.cidade) || String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
-// Uma mensagem só para o cliente: coordenador, as áreas com os períodos de cada plantonista e, no fim, os soldadores que não estão de folga.
-function textoCliente() {
-  const dias = diasSemana(), partes = [`*ENGEMONT · PLANTÃO*\nSemana de ${dm(semana)} (sex 16h) a ${dm(somaDias(semana, 7))} (sex 16h)`], co = coordDaSemana();
-  if (co) partes.push(`*COORDENADOR DE PLANTÃO*\n${comTel(co)}`);
-  for (const [an, cids] of cidadesPlantao()) {
-    partes.push(`*${an.toUpperCase()}*`);
-    for (const cid of cids) {
-      const segs = [];
-      for (const x of dias) { const pl = E[x.m]?.plantao?.[cid]?.[x.d], k = `${pl?.p || ''}|${pl?.c ? 1 : 0}`, u = segs[segs.length - 1]; if (u && u.k === k) u.b = x.dt; else segs.push({ k, a: x.dt, b: x.dt, pl }); }
-      partes.push(`*${cid}*\n` + segs.map(s => { const p = pessoas.get(s.pl?.p), num = numeroZap(p?.telefone); return `${periodo(s)} · ${p ? nome2(p.nome) + (s.pl.c ? ' (cobertura)' : '') + (num ? ' · ' + mostraZap(num) : '') : 'sem plantonista'}`; }).join('\n'));
-    }
-  }
+// Dias de um período qualquer, os dois incluídos.
+const diasEntre = (a, b) => { const l = []; for (let x = new Date(a + 'T12:00'); isoLocal(x) <= b; x = somaDias(x, 1)) l.push({ dt: x, m: mesDe(x), d: x.getDate(), s: x.getDay() }); return l; };
+const juntar = (dias, quem) => { const segs = []; dias.forEach((x, i) => { const v = quem(x); if (!v) return; const u = segs[segs.length - 1]; if (u && u.k === v.k && u.i === i - 1) { u.b = x.dt; u.i = i; } else segs.push({ ...v, a: x.dt, b: x.dt, i }); }); return segs; };
+// Uma mensagem só para o cliente: coordenador, soldadores que não estão de folga e, por área, os períodos de cada gasista de plantão.
+function textoCliente(a, b) {
+  const dias = diasEntre(a, b), pri = dias[0], ult = dias[dias.length - 1], sem = d => SEMANA[d.getDay()].slice(0, 3).toLowerCase(), semanaCheia = dias.length === 7 && pri.s === 5;
+  const partes = ['*ENGEMONT · PLANTÃO*\n' + (semanaCheia ? `Semana de ${dm(pri.dt)} (sex 16h) a ${dm(somaDias(pri.dt, 7))} (sex 16h)` : dias.length === 1 ? `Dia ${dm(pri.dt)} (${sem(pri.dt)})` : `Período de ${dm(pri.dt)} (${sem(pri.dt)}) a ${dm(ult.dt)} (${sem(ult.dt)})`)];
+  const co = juntar(dias, x => { const p = coordDaSemana(sextaDe(x.dt)); return p && { k: p.id, p }; });
+  if (co.length) partes.push('*COORDENADOR DE PLANTÃO*\n' + co.map(s => (co.length > 1 ? periodo(s) + ' · ' : '') + comTel(s.p)).join('\n'));
   const sol = soldadores().map(p => {
-    const segs = []; dias.forEach((x, i) => { if (deFolga(E[x.m], p.id, x.d)) return; const u = segs[segs.length - 1]; if (u && u.i === i - 1) { u.b = x.dt; u.i = i; } else segs.push({ a: x.dt, b: x.dt, i }); });
-    const n = numeroZap(p.telefone); return segs.length ? `${segs.map(periodo).join(' e ')} · ${nome2(p.nome)}${p.cidade ? ` (${cap(p.cidade)})` : ''}${n ? ' · ' + mostraZap(n) : ''}` : '';
+    const segs = juntar(dias, x => deFolga(E[x.m], p.id, x.d) ? null : { k: 1 }), n = numeroZap(p.telefone);
+    return segs.length ? `${segs.map(periodo).join(' e ')} · ${nome2(p.nome)}${p.cidade ? ` (${cap(p.cidade)})` : ''}${n ? ' · ' + mostraZap(n) : ''}` : '';
   }).filter(Boolean);
   if (sol.length) partes.push('*SOLDADORES*\n' + sol.join('\n'));
+  for (const [an, cids] of cidadesPlantao()) {
+    partes.push(`*GASISTAS · ${an.toUpperCase()}*`);
+    for (const cid of cids) partes.push(`*${cid}*\n` + juntar(dias, x => { const pl = E[x.m]?.plantao?.[cid]?.[x.d], p = pessoas.get(pl?.p); return { k: p ? `${p.id}|${pl.c ? 1 : 0}` : '', p, c: pl?.c }; }).map(s => `${periodo(s)} · ${s.p ? nome2(s.p.nome) + (s.c ? ' (cobertura)' : '') + (numeroZap(s.p.telefone) ? ' · ' + mostraZap(numeroZap(s.p.telefone)) : '') : 'sem plantonista'}`).join('\n'));
+  }
   return partes.join('\n\n');
 }
 function mensagemCliente() {
-  const co = coordDaSemana(), semTel = [co, ...ativos().filter(p => GAS.includes(p.funcao)), ...soldadores()].filter(p => p && !numeroZap(p.telefone));
-  const txt = h('textarea', { 'aria-label': 'Mensagem do plantão' }); txt.value = textoCliente();
-  const d = janela(`Enviar plantão · semana ${dm(semana)}`, 'travada', h('div', { class: 'mio' },
-    co ? null : h('p', { class: 'aviso-faixa' }, 'Nenhum coordenador cadastrado. Em "Pessoas", coloque a função Coordenador para o nome sair no topo da mensagem.'),
-    semTel.length ? h('p', { class: 'aviso-faixa' }, `Sem telefone cadastrado: ${semTel.map(p => nome2(p.nome)).join(', ')}.`) : null, txt),
-    h('div', { class: 'pes2' }, h('button', { class: 'btn', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(txt.value); } catch { txt.select(); document.execCommand('copy'); } toast('Mensagem copiada.'); } }, 'Copiar'),
-      h('button', { class: 'btn2', type: 'button', onclick: () => window.open(`https://wa.me/?text=${encodeURIComponent(txt.value)}`, '_blank', 'noopener') }, 'Abrir WhatsApp'), h('button', { class: 'btn2 fim', type: 'button', onclick: () => d.close() }, 'Fechar')));
+  const ini = isoLocal(semana), fim = isoLocal(somaDias(semana, 6)), txt = h('textarea', { 'aria-label': 'Mensagem do plantão' }), avisos = h('div', {}), pe = h('div', { class: 'pes2' }); let vez = 0;
+  const de = campo('De', { type: 'date', value: ini, onchange: () => { if (de.i.value && ate.i.value && de.i.value > ate.i.value) ate.i.value = isoLocal(somaDias(new Date(de.i.value + 'T12:00'), 6)); montar(); } }), ate = campo('Até', { type: 'date', value: fim, onchange: () => montar() });
+  const faixa = t => h('p', { class: 'aviso-faixa' }, t);
+  async function montar() {
+    const a = de.i.value, b = ate.i.value, minha = ++vez, erro = !a || !b ? 'Preencha as duas datas.' : a > b ? 'A data "Até" está antes da data "De".' : diasEntre(a, b).length > 31 ? 'Escolha no máximo 31 dias.' : '';
+    const travar = v => pe.querySelectorAll('.envia').forEach(x => { x.disabled = v; });
+    if (erro) { txt.value = ''; travar(true); return avisos.replaceChildren(faixa(erro)); }
+    const dias = diasEntre(a, b), ms = [...new Set(dias.map(x => x.m))]; ms.forEach(ouvir);
+    if (ms.some(m => !E[m])) { txt.value = ''; travar(true); avisos.replaceChildren(faixa('Carregando a escala do período...')); for (let i = 0; i < 60 && ms.some(m => !E[m]); i++) await new Promise(ok => setTimeout(ok, 150)); if (minha !== vez) return; if (ms.some(m => !E[m])) return avisos.replaceChildren(faixa('Não foi possível carregar a escala do período. Confira a internet e escolha a data de novo.')); }
+    txt.value = textoCliente(a, b); txt.scrollTop = 0; travar(false);
+    const cids = cidadesPlantao().flatMap(([, c]) => c), falta = juntar(dias, x => cids.some(c => !pessoas.has(E[x.m]?.plantao?.[c]?.[x.d]?.p)) ? { k: 1 } : null), co = coordenadores().length;
+    const usados = new Set(dias.flatMap(x => cids.map(c => E[x.m]?.plantao?.[c]?.[x.d]?.p))), semTel = [...new Set([...dias.map(x => coordDaSemana(sextaDe(x.dt))), ...soldadores().filter(p => dias.some(x => !deFolga(E[x.m], p.id, x.d))), ...[...usados].map(i => pessoas.get(i))])].filter(p => p && !numeroZap(p.telefone));
+    avisos.replaceChildren(...[falta.length && faixa(`Falta gasista de plantão em alguma cidade: ${falta.map(periodo).join(', ')}. Para montar, abra essa semana na tela Plantão e clique em "Gerar automático".`),
+      !co && faixa('Nenhum coordenador cadastrado. Em "Pessoas", coloque a função Coordenador para o nome sair no topo da mensagem.'),
+      semTel.length && faixa(`Sem telefone cadastrado: ${semTel.map(p => nome2(p.nome)).join(', ')}.`)].filter(Boolean));
+  }
+  pe.append(h('button', { class: 'btn envia', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(txt.value); } catch { txt.select(); document.execCommand('copy'); } toast('Mensagem copiada.'); } }, 'Copiar'),
+    h('button', { class: 'btn2 envia', type: 'button', onclick: () => window.open(`https://wa.me/?text=${encodeURIComponent(txt.value)}`, '_blank', 'noopener') }, 'Abrir WhatsApp'), h('button', { class: 'btn2 fim', type: 'button', onclick: () => d.close() }, 'Fechar'));
+  const d = janela('Enviar plantão', 'travada', h('div', { class: 'mio' }, h('div', { class: 'linha perio' }, de.el, ate.el, h('button', { class: 'btn2', type: 'button', title: 'Voltar para a semana que está na tela', onclick: () => { de.i.value = ini; ate.i.value = fim; montar(); } }, `Semana ${dm(semana)} a ${dm(somaDias(semana, 6))}`)), avisos, txt), pe);
+  montar();
 }
-
 function ajustesPlantao() {
   const linhas = CIDADES.map(c => { const conf = cidadeCfg(c);
     const modo = h('select', { 'aria-label': 'Modo de ' + c }, [['rev', 'Revezamento semanal'], ['fixo', 'Técnico fixo + folguista']].map(([v, r]) => h('option', { value: v, selected: v === conf.modo }, r)));
@@ -723,6 +737,25 @@ function telaPessoas() {
   $('#vista').replaceChildren(h('div', { class: 'barra', style: 'justify-content:space-between' }, h('b', {}, `${ativos().length} pessoas ativas`), h('div', { class: 'linha' }, h('button', { class: 'btn2', type: 'button', onclick: cargaInicial }, 'Carga inicial (arquivo)'), h('button', { class: 'btn', type: 'button', onclick: () => editar({}) }, 'Nova pessoa'))),
     h('div', { class: 'caixa' }, h('table', { class: 'tab' }, h('thead', {}, h('tr', {}, ['RE', 'Nome', 'Função', 'Cidade / cobre', 'WhatsApp', 'Celular corporativo', ''].map(t => h('th', {}, t)))), h('tbody', {}, linhas.length ? linhas : h('tr', {}, h('td', { colspan: 7, style: 'padding:20px;color:var(--medio)' }, 'Ninguém cadastrado. Use "Importar planilha de folgas" na tela Escala ou "Nova pessoa".'))))));
 }
+// Sem isto, o celular de quem saiu continuaria enviando a localização e vendo a escala.
+async function desligarCelular(b, pid) { for (const x of (await C.F.getDocs(C.F.query(col('tt_dispositivos'), C.F.where('pessoa', '==', pid)))).docs) b.update(x.ref, { ativo: false }); }
+// Apaga o cadastro, desliga o celular e tira a pessoa da escala e do plantão de hoje em diante. O que já passou fica como está.
+async function excluirPessoa(p) {
+  if (!online() || !await aviso('Excluir pessoa', `Excluir ${p.nome}?\n\nO cadastro é apagado, o celular é desligado e a pessoa sai da escala e do plantão de hoje em diante. Não dá para desfazer.\n\nSe a pessoa saiu da empresa, prefira desmarcar "Ativo": assim o nome continua no histórico.`, [['Excluir', true], ['Cancelar', false]])) return false;
+  clearTimeout(tSalvar); await salvar();
+  if (SJ.size) return false;
+  const m0 = mesDe(), d0 = new Date().getDate(), b = C.F.writeBatch(C.db), docs = (await C.F.getDocs(col('tt_escala'))).docs; let vagos = 0;
+  await desligarCelular(b, p.id);
+  for (const s of docs) {
+    b.delete(ref('tt_agenda', `${p.id}_${s.id}`)); if (s.id < m0) continue;
+    const e = { ...vazio(), ...s.data() }, vale = d => s.id > m0 || Number(d) >= d0;
+    for (const k of ['dias', 'cobre', 'convocado']) { const x = e[k]?.[p.id]; if (!x) continue; const fica = Object.fromEntries(Object.entries(x).filter(([d]) => !vale(d))); if (Object.keys(fica).length) e[k][p.id] = fica; else delete e[k][p.id]; }
+    for (const dias of Object.values(e.plantao || {})) for (const [d, x] of Object.entries(dias || {})) if (x?.p === p.id && vale(d)) { dias[d] = { ...x, p: '', c: false }; vagos++; }
+    b.set(ref('tt_escala', s.id), { ...e, atualizado: new Date().toISOString(), por: EU.nome });
+  }
+  b.delete(ref('tt_pessoas', p.id)); await b.commit(); historico.length = 0;
+  aviso('Pessoa excluída', `${p.nome} foi excluído do cadastro.${vagos ? `\n\n${vagos} ${vagos === 1 ? 'dia de plantão ficou vazio' : 'dias de plantão ficaram vazios'}: complete na tela Plantão.` : ''}`); return true;
+}
 function editar(p) {
   const re = campo('RE', { value: p.re || '' }), nome = campo('Nome', { value: p.nome || '', required: true }), fn = campo('Função', { opcoes: Object.entries(FUNCOES), value: p.funcao || 'tecnico' });
   const cid = campo('Cidade', { opcoes: [['', 'Escolha...'], ...CIDADES.map(c => [c, c])], value: p.cidade || '' }), tel = campo('WhatsApp (com DDD)', { type: 'tel', value: p.telefone || '', placeholder: '(16) 99999-9999' });
@@ -731,14 +764,18 @@ function editar(p) {
   const cel = chk('Tem celular corporativo (usa o rastreamento)', p.celular !== false), at = chk('Ativo', p.ativo !== false);
   const cobre = CIDADES.map(c => chk(c, (p.cobre || []).includes(c))), boxCobre = h('div', { class: 'cheia' }, h('b', { style: 'font-size:13px' }, 'Cobre as cidades (folguista)'), h('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px' }, cobre.map(x => x.el)));
   const ver = () => { boxCobre.hidden = fn.i.value !== 'folguista'; ordem.el.hidden = fn.i.value !== 'tecnico'; }; fn.i.addEventListener('change', ver); ver();
-  const btn = h('button', { class: 'btn' }, 'Salvar');
+  const btn = h('button', { class: 'btn' }, 'Salvar'), bEx = h('button', { class: 'btn2', type: 'button', style: 'margin-left:auto;color:var(--alerta)', onclick: () => ocupado(bEx, async () => { if (await excluirPessoa(p)) d.close(); }) }, 'Excluir');
   const d = janela(p.id ? 'Editar pessoa' : 'Nova pessoa', '', h('form', { onsubmit: e => { e.preventDefault(); ocupado(btn, async () => {
     if (!online()) return;
     const dados = { re: re.i.value.replace(/\D/g, '').replace(/^0+/, ''), nome: nome.i.value.trim().toUpperCase(), funcao: fn.i.value, cidade: cid.i.value, telefone: tel.i.value.trim(), celular: cel.i.checked, ativo: at.i.checked, ordem: Number(ordem.i.value) || 99, cobre: fn.i.value === 'folguista' ? CIDADES.filter((c, i) => cobre[i].i.checked) : [] };
     if (dados.telefone && !numeroZap(dados.telefone)) return aviso('Telefone inválido', 'Digite o número com DDD, por exemplo (16) 99999-9999.');
-    if (p.id) await C.F.updateDoc(ref('tt_pessoas', p.id), dados); else await C.F.addDoc(col('tt_pessoas'), { ...dados, criado_em: new Date().toISOString() });
+    if (p.id) {
+      const usa = dados.ativo && dados.celular; if (!usa && p.ativado_em) dados.ativado_em = null;
+      const b = C.F.writeBatch(C.db); b.update(ref('tt_pessoas', p.id), dados); if (!usa) await desligarCelular(b, p.id);
+      b.set(ref('tt_agenda', `${p.id}_${mesDe()}`), { pessoa: p.id, mes: mesDe(), funcao: dados.funcao, horario: horarioRastreio() }, { merge: true }); await b.commit();
+    } else await C.F.addDoc(col('tt_pessoas'), { ...dados, criado_em: new Date().toISOString() });
     d.close(); toast('Pessoa salva.');
-  }); } }, h('div', { class: 'g' }, re.el, nome.el, fn.el, cid.el, tel.el, ordem.el, boxCobre, h('div', { class: 'cheia' }, cel.el, at.el)), h('div', { class: 'linha' }, btn, btnFechar({ close: () => d.close() }))));
+  }); } }, h('div', { class: 'g' }, re.el, nome.el, fn.el, cid.el, tel.el, ordem.el, boxCobre, h('div', { class: 'cheia' }, cel.el, at.el)), h('div', { class: 'linha' }, btn, btnFechar({ close: () => d.close() }), p.id && bEx)));
 }
 // Ativação: cria um login só para o celular e um código de 6 números que vale 30 minutos.
 async function ativarCelular(p) {
@@ -758,10 +795,22 @@ async function ativarCelular(p) {
     // Apaga os códigos vencidos que ninguém usou.
     C.F.getDocs(C.F.query(col('tt_ativacoes'), C.F.where('expira', '<', C.F.Timestamp.fromDate(new Date())))).then(s => s.docs.forEach(x => C.F.deleteDoc(x.ref))).catch(e => console.error(e));
   } catch (e) { return aviso('Não foi possível gerar o código', msgErro(e)); }
-  const link = new URL('tecnico.html', location.href).href;
+  const link = new URL('tecnico.html', location.href).href, apk = new URL('TeamTrack.apk', location.href).href;
   const d = janela(`Código de ativação · ${curto(p.nome)}`, '', h('div', { class: 'codigo', 'aria-label': 'Código ' + cod.split('').join(' ') }, cod), h('p', { class: 'dica', style: 'text-align:center' }, 'Vale por 30 minutos e só uma vez.'),
-    h('ol', { style: 'line-height:1.7;padding-left:20px' }, h('li', {}, 'No celular do técnico, abra: ', h('a', { href: link, target: '_blank', rel: 'noopener' }, link)), h('li', {}, 'Digite o código acima e toque em "Ativar".'), h('li', {}, 'Permita a localização. Para ter o ícone, use "Adicionar à tela inicial" no menu do navegador.')),
-    h('div', { class: 'linha' }, h('button', { class: 'btn2', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(`TeamTrack: código de ativação ${cod} (vale 30 minutos).\nAbra no celular: ${link}`); toast('Copiado.'); } catch { } } }, 'Copiar para mandar no WhatsApp'), btnFechar({ close: () => d.close() })));
+    h('ol', { style: 'line-height:1.7;padding-left:20px' }, h('li', {}, 'No celular Android, baixe e instale o aplicativo: ', h('a', { href: apk, target: '_blank', rel: 'noopener' }, apk)), h('li', {}, 'Abra o TeamTrack, digite o código acima e toque em "Ativar".'), h('li', {}, 'Permita a localização e escolha "Permitir o tempo todo".')),
+    h('p', { class: 'dica' }, 'iPhone: abra ', h('a', { href: link, target: '_blank', rel: 'noopener' }, link), ' no navegador. Só envia com a página aberta.'),
+    h('div', { class: 'linha' }, h('button', { class: 'btn2', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(`TeamTrack: código de ativação ${cod} (vale 30 minutos).\n1. Baixe e instale o aplicativo: ${apk}\n2. Abra o TeamTrack e digite o código.\n3. Permita a localização o tempo todo.`); toast('Copiado.'); } catch { } } }, 'Copiar para mandar no WhatsApp'), btnFechar({ close: () => d.close() })));
+}
+
+// Fora deste horário o celular não envia a localização. A mudança vai para a agenda de cada pessoa, que é o que o celular lê.
+function telaHorario() {
+  const x = horarioRastreio(), i = campo('Início', { type: 'time', value: x.i, required: true }), f = campo('Fim', { type: 'time', value: x.f, required: true }), p = h('input', { type: 'checkbox', checked: x.p, style: 'width:18px;height:18px;display:inline-block;margin:0 8px 0 0;vertical-align:middle' }), btn = h('button', { class: 'btn' }, 'Salvar');
+  const d = janela('Horário da localização', '', h('form', { onsubmit: ev => { ev.preventDefault(); ocupado(btn, async () => {
+    if (!online()) return; if (f.i.value < i.i.value) return aviso('Confira o horário', 'O fim precisa ser depois do início. Para 24 horas, coloque o mesmo horário nos dois.');
+    const hor = { i: i.i.value, f: f.i.value, p: p.checked }, b = C.F.writeBatch(C.db); b.set(ref('tt_config', 'geral'), { rastreio: hor }, { merge: true });
+    for (const q of ativos().filter(q => q.celular !== false)) for (const m of [mesDe(), somaMes(mesDe(), 1)]) b.set(ref('tt_agenda', `${q.id}_${m}`), { pessoa: q.id, mes: m, funcao: q.funcao || '', horario: hor }, { merge: true });
+    await b.commit(); cfg.rastreio = hor; d.close(); toast('Horário salvo.');
+  }); } }, h('p', { class: 'dica' }, 'Os celulares só enviam a localização dentro deste horário. Na folga, férias e afastamento ficam desligados.'), h('div', { class: 'g' }, i.el, f.el, h('label', { class: 'cheia', style: 'font-size:14px;color:var(--texto)' }, p, 'No dia de plantão, enviar o dia todo')), h('div', { class: 'linha' }, btn, btnFechar({ close: () => d.close() }))));
 }
 
 /* ---------- tela: mapa ---------- */
@@ -774,7 +823,8 @@ function statusDe(p) {
   if (escHoje && deFolga(escHoje, p.id, d)) return { cor: 'vermelho', folga: true, txt: CODIGOS[escHoje.dias[p.id][d]].nome };
   if (!p.ativado_em) return { cor: 'azul', txt: 'Celular não ativado' };
   const u = ultimas[p.id]; if (!u) return { cor: 'azul', txt: 'Sem envio nas últimas 12 horas' };
-  const min = Math.max(0, Math.round((Date.now() - new Date(u.t)) / 6e4));
+  const min = Math.max(0, Math.round((Date.now() - new Date(u.t)) / 6e4)), v = C.diaDoPlantao(), dePl = Object.values(E[mesDe(v)]?.plantao || (mesDe(v) === mesDe() ? escHoje?.plantao : null) || {}).some(x => x?.[v.getDate()]?.p === p.id);
+  if (min > 15 && !C.noHorario(cfg.rastreio, dePl)) return { cor: 'azul', txt: `Fora do horário, último envio às ${hora(u.t)}` };
   return min <= 15 ? { cor: 'verde', txt: min ? `Enviando (há ${min} min)` : 'Enviando agora' } : { cor: 'azul', txt: `Sem envio há ${min < 120 ? min + ' min' : Math.floor(min / 60) + ' h'}` };
 }
 async function telaMapa() {
@@ -929,7 +979,7 @@ const COLECOES = ['tt_pessoas', 'tt_escala', 'tt_agenda', 'tt_config', 'tt_dispo
 comecar({ aoEntrar(eu) {
   EU = eu;
   const nav = (v, r) => h('button', { class: 'btn2', type: 'button', 'data-v': v, onclick: () => { vista = v; desenhar(); } }, r);
-  $('#app').replaceChildren(h('header', {}, marca(), nav('escala', 'Escala de folga'), nav('plantao', 'Plantão'), nav('envio', 'Enviar escala'), nav('mapa', 'Mapa'), nav('pessoas', 'Pessoas'), C.menu('Configurações', h('button', { class: 'btn2', type: 'button', onclick: telaAcessos }, 'Acessos'), h('button', { class: 'btn2', type: 'button', onclick: () => C.baixarCopia('TeamTrack', COLECOES) }, 'Cópia de segurança')), h('button', { class: 'btn2', type: 'button', onclick: sair }, 'Sair')),
+  $('#app').replaceChildren(h('header', {}, marca(), nav('escala', 'Escala de folga'), nav('plantao', 'Plantão'), nav('envio', 'Enviar escala'), nav('mapa', 'Mapa'), nav('pessoas', 'Pessoas'), C.menu('Configurações', h('button', { class: 'btn2', type: 'button', onclick: telaAcessos }, 'Acessos'), h('button', { class: 'btn2', type: 'button', onclick: telaHorario }, 'Horário da localização'), h('button', { class: 'btn2', type: 'button', onclick: () => C.baixarCopia('TeamTrack', COLECOES) }, 'Cópia de segurança')), h('button', { class: 'btn2', type: 'button', onclick: sair }, 'Sair')),
     h('main', { id: 'vista' }), rodape());
   const falha = e => aviso('Não foi possível carregar', msgErro(e));
   const p1 = C.F.onSnapshot(col('tt_pessoas'), s => { pessoas = new Map(ler(s).map(p => [p.id, p])); if (vista !== 'mapa') desenhar(); }, falha);
