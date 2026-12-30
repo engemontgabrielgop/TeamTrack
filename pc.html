@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TeamTrack PRO</title>
-<link rel="icon" href="icone-192.png?v=5"><link rel="stylesheet" href="base.css?v=5">
+<link rel="icon" href="icone-192.png?v=6"><link rel="stylesheet" href="base.css?v=6">
 <style>
 header{padding:9px 16px;gap:6px;flex-wrap:wrap}header .marca{flex:none;margin-right:auto}.marca svg{height:18px}
 header .btn,header .btn2{padding:6px 10px;font-size:13px;border-radius:10px}header .ativo{background:var(--texto);color:#fff;border-color:var(--texto)}
@@ -37,8 +37,6 @@ dialog.xl{width:min(1000px,calc(100vw - 32px))}
 .tcab1,.tcab2{position:sticky;z-index:5;background:var(--branco)}.tcab1{top:0;height:28px}.tcab2{top:28px;height:34px;border-bottom:2px solid var(--linha)}.tcab1 .tnome,.tcab2 .tnome,.tcab1 .tcont,.tcab2 .tcont{z-index:6}
 .tmes{position:absolute;top:0;bottom:0;border-left:2px solid #1F2937}.tmes span{position:sticky;left:240px;display:inline-block;font-weight:800;font-size:14px;padding:5px 8px}
 .tdia{position:absolute;top:2px;width:34px;text-align:center;font-size:11px;color:var(--medio);line-height:14px}.tdia.fds{color:var(--primaria);font-weight:700}.tdia.ruim::after{content:'';position:absolute;left:13px;bottom:-5px;width:7px;height:7px;border-radius:50%;background:var(--alerta)}.tdia.hoje{outline:2px solid #16A34A;border-radius:6px}
-.tarea{position:sticky;left:0;width:max-content;display:flex;gap:10px;align-items:center;padding:12px 10px 4px}.tarea b{background:var(--primaria);color:#fff;border-radius:8px;padding:3px 10px;font-size:12px}.tarea span{color:var(--medio);font-size:12px}
-.tcid{position:sticky;left:0;width:max-content;font-weight:800;color:#374151;font-size:11px;letter-spacing:.04em;padding:8px 10px 3px}
 .tb{position:absolute;top:5px;height:20px;border-radius:10px;font-size:10.5px;font-weight:800;line-height:20px;white-space:nowrap;overflow:hidden;cursor:grab;z-index:2;box-shadow:0 1px 2px #0003}.tb span{padding:0 9px;pointer-events:none}.tb:active{cursor:grabbing}
 .tb .ha,.tb .hb{position:absolute;top:0;bottom:0;width:8px;cursor:ew-resize}.tb .ha{left:0}.tb .hb{right:0}.tb .hb::after{content:'';position:absolute;right:3px;top:5px;bottom:5px;width:2px;border-radius:2px;background:#fff9}
 .tconv{position:absolute;top:6px;width:8px;height:8px;border-radius:50%;background:#16A34A;border:1px solid #fff}
@@ -65,12 +63,21 @@ dialog.xl{width:min(1000px,calc(100vw - 32px))}
 @media(min-width:901px){html,body{height:100%}body{overflow:hidden}#app{height:100vh}#app>header,#app>footer{flex:none}#app>footer{background:var(--branco);border-top:1px solid var(--linha);padding:7px 20px}main{overflow:auto}main>*{flex-shrink:0}
 main>.tgrid,main>.wkgrid{flex:1 1 0;min-height:320px;grid-template-rows:minmax(0,1fr)}.tgrid .tl,.tgrid .assist{max-height:100%}.wkside{max-height:100%;overflow:auto}}
 .wkcx{padding:0 10px 10px}.wktopo{grid-column:1/-1;display:grid;grid-template-columns:subgrid;position:sticky;top:0;z-index:4;background:var(--branco);box-shadow:0 0 0 4px var(--branco);padding:10px 0 4px}
+/* Escala: uma linha por pessoa e por dia, área na faixa da esquerda e altura calculada para caber na tela */
+.tnome{width:250px}.tmes span{left:260px}.tbloco{display:flex;border-bottom:3px solid #374151}.tfaixa{position:sticky;left:0;z-index:4;width:24px;flex:none;display:grid;place-items:center;overflow:hidden}.tfaixa span{writing-mode:vertical-rl;transform:rotate(180deg);font-weight:800;font-size:12px;white-space:nowrap}
+.pes{box-sizing:border-box;min-height:var(--al,28px);height:var(--al,28px);border-bottom:1px solid #C9CED6}.pes.ini{border-top:1px solid #6B7280}.pes .tnome{left:24px;width:226px;padding:0 8px;gap:0}.pes .tnome em{font-style:normal;font-weight:800;font-size:10.5px;color:#374151;width:86px;flex:none}.pes .tnome span{overflow:hidden;text-overflow:ellipsis}
+.pes .ttrack{background:repeating-linear-gradient(90deg,#D5D9E0 0 1px,transparent 1px 34px)}.pes:hover .ttrack{background-color:#FEF9C3}.pes:hover .tnome{background:#FEF9C3!important}.pes .tfds{background:#D8DCE166;pointer-events:none}
+.pes .tb{top:2px;height:calc(var(--al,28px) - 6px);line-height:calc(var(--al,28px) - 6px);border-radius:6px}.pes .tb.claro .hb::after{background:#0004}.pes .tb .hb::after{top:3px;bottom:3px}.pes .tfant{top:1px;height:calc(var(--al,28px) - 4px);border-radius:7px}.pes .tn{padding:0 7px}.pes .tconv{top:calc(50% - 5px)}
+/* Mapa: nada rola além da lista */
+@media(min-width:900px){body.nomapa{overflow:hidden}body.nomapa #app{height:100vh;height:100dvh;min-height:0}body.nomapa main{overflow:hidden}.nomapa .mapa,.nomapa #mapa{min-height:0}.nomapa .lista-p{max-height:none;min-height:0}}
+.tdia.ruim::after{left:15px;bottom:-2px;width:4px;height:4px}.barra .rota-info{flex-basis:100%;min-height:18px}.barra select.quem{width:300px}.lista-p button.sel{background:#C4CAD4;box-shadow:inset 4px 0 0 var(--texto)}.lista-p button.sel small{color:#374151}
+dialog.travada[open]{display:flex;flex-direction:column;padding:0;overflow:hidden}.travada>h3{padding:18px 22px 0}.travada>.mio{flex:1;min-height:0;overflow:auto;padding:0 22px 14px}.travada>.pes2{display:flex;flex-wrap:wrap;gap:10px;padding:12px 22px;border-top:1px solid var(--linha)}.travada .fim{margin-left:auto}.travada textarea{height:52vh;min-height:180px;font-family:inherit;font-size:13px}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 </head>
 <body><div id="app"><div class="centro">Carregando...</div></div>
 <script type="module">
-import * as C from './comum.js?v=5';
+import * as C from './comum.js?v=6';
 const { $, h, aviso, toast, br, isoLocal, dois, chave, semAcento, MESES, SEMANA, diasNoMes, diaSemana, nomeMes, mesDe, somaMes, curto, primeiro, hora, CIDADES, MODO_PADRAO, FUNCOES, ORDEM_FUNCAO, CODIGOS, fora, msgErro, marca, rodape, comecar, sair, botoesImagem, criarLogin, esperar } = C;
 const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', LEAF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
 const script = (url, ok) => ok() ? Promise.resolve() : new Promise((res, no) => document.head.append(h('script', { src: url, onload: res, onerror: () => no({ code: 'unavailable' }) })));
@@ -126,11 +133,13 @@ function barraMes(depois) {
 /* ---------- áreas e grupos ---------- */
 const AREAS = [['Área 1', ['SÃO CARLOS', 'ARARAQUARA', 'RIBEIRÃO PRETO']], ['Área 2', ['MARÍLIA', 'BAURU', 'ARAÇATUBA', 'PRESIDENTE PRUDENTE']]];
 const GAS = ['tecnico', 'fixo', 'folguista'];
+// O coordenador não tem folga nem plantão de gasista: só aparece em Pessoas, no Mapa e no topo da mensagem do plantão.
+const daEscala = () => ativos().filter(p => p.funcao !== 'coordenador');
 const FILTROS = { gas: ['Gasistas', p => GAS.includes(p.funcao)], sol: ['Soldadores', p => p.funcao === 'soldador'], aju: ['Ajudantes', p => p.funcao === 'ajudante'], todos: ['Todos', () => true] };
 const cap = s => String(s).toLowerCase().replace(/(^|\s)(\S)/g, (a, b, c) => b + c.toUpperCase()).replace(/ D([aeo]s?) /g, ' d$1 ');
 const ROT_F = { tecnico: 'técnico', fixo: 'fixo', folguista: 'folguista', soldador: 'soldador', ajudante: 'ajudante', outro: '' };
 function gruposEscala() {
-  const lista = ativos().filter(FILTROS[filtro][1]), out = [], usados = new Set();
+  const lista = daEscala().filter(FILTROS[filtro][1]), out = [], usados = new Set();
   for (const [an, cids] of AREAS) {
     const bloco = [];
     for (const c of cids) { const ps = ordenar(lista.filter(p => p.funcao !== 'folguista' && p.cidade === c)); if (ps.length) { bloco.push({ tipo: 'cid', t: c }); ps.forEach(p => { bloco.push({ tipo: 'p', p }); usados.add(p.id); }); } }
@@ -165,7 +174,7 @@ function contaRuins(m, e, d, regras) { return regras.filter(r => r.ruim(e, d)).l
 function problemas(m) {
   const e = E[m]; if (!e) return { l: [], dias: new Set() };
   const n = diasNoMes(m), l = [], dias = new Set(), regras = grupoRegras(m);
-  for (const p of ativos()) {
+  for (const p of daEscala()) {
     if (p.funcao === 'outro') continue;
     const v = Object.values(e.dias?.[p.id] || {}), f = v.filter(c => c === 'F').length;
     if (f !== 5 && !v.some(c => c === 'FE' || c === 'AF')) l.push({ m, pid: p.id, txt: `${curto(p.nome)}: ${f} de 5 folgas em ${mesCurto(m)}`, nivel: f > 5 ? 'alto' : 'medio', fix: f < 5 ? sugerirDia(m, p, regras) : null });
@@ -223,7 +232,7 @@ function mudarDias(pid, lista, semGuardar) {
 }
 
 /* ---------- tela: escala de folga (faixa contínua, arrastar com o mouse) ---------- */
-const DW = 34, NOME_W = 230, CONT_W = 84;
+const DW = 34, NOME_W = 250, CONT_W = 84;
 let arrastando = false;
 function diasFaixa() { const l = []; for (const m of [mes, somaMes(mes, 1)]) for (let d = 1; d <= diasNoMes(m); d++) l.push({ m, d, s: diaSemana(m, d) }); return l; }
 function segmentos(pid, D) {
@@ -232,6 +241,17 @@ function segmentos(pid, D) {
   return r;
 }
 const textoFaixa = (D, a, b) => { const f = x => `${dois(x.d)}/${mesCurto(x.m)}`; const n = b - a + 1; return `${a === b ? f(D[a]) : f(D[a]) + ' a ' + f(D[b])} · ${n} ${n === 1 ? 'dia' : 'dias'}`; };
+// Cor da folga: Área 1 azul, Área 2 vermelho, soldadores roxo. [barra, letra, nome, borda e faixa]
+const TOM = { a1: ['#BFDBFE', '#1E3A8A', '#EFF6FF', '#93C5FD'], a2: ['#FECACA', '#7F1D1D', '#FEF2F2', '#FCA5A5'], so: ['#DDD6FE', '#4C1D95', '#F5F3FF', '#C4B5FD'], ou: ['#D1D5DB', '#111827', '#F9FAFB', '#9CA3AF'] };
+const COR_FOLGA = `linear-gradient(90deg,${TOM.a1[3]} 34%,${TOM.a2[3]} 34% 67%,${TOM.so[3]} 67%)`;
+// Divide o espaço que sobra na tela pelo número de pessoas, para todas aparecerem sem rolar. Abaixo de 20 de altura, a lista rola.
+function ajustarAltura() {
+  const tl = $('#tl'); if (!tl) return;
+  const livre = Math.max(260, innerHeight - tl.getBoundingClientRect().top - scrollY - ($('#app > footer')?.offsetHeight || 36) - 14), n = tl.querySelectorAll('.pes').length, blocos = tl.querySelectorAll('.tbloco').length;
+  tl.style.maxHeight = livre + 'px'; const a = $('.assist'); if (a) a.style.maxHeight = livre + 'px';
+  if (n) tl.style.setProperty('--al', Math.max(20, Math.min(36, Math.floor((livre - 64 - 18 - blocos * 3) / n))) + 'px');
+}
+addEventListener('resize', ajustarAltura);
 function telaEscala() {
   const m = $('#vista'), m2 = somaMes(mes, 1);
   if (!E[mes] || !E[m2]) return m.replaceChildren(barraMes(telaEscala), h('p', { class: 'dica' }, 'Carregando...'));
@@ -249,17 +269,20 @@ function telaEscala() {
     [mes, m2].map((mm, j) => h('div', { class: 'tmes', style: `left:${j ? diasNoMes(mes) * DW : 0}px;width:${diasNoMes(mm) * DW}px` }, h('span', {}, nomeMes(mm).replace(/^./, c => c.toUpperCase()))))), h('div', { class: 'tcont' }, h('b', { id: 'cmes' }, '')));
   const cabDia = h('div', { class: 'trow tcab2' }, h('div', { class: 'tnome' }), h('div', { class: 'ttrack', style: `width:${W}px` }, D.map((x, i) => h('span', { class: 'tdia' + (x.s === 0 || x.s === 6 ? ' fds' : '') + (ruim.has(`${x.m}-${x.d}`) ? ' ruim' : '') + (i === iHoje ? ' hoje' : ''), style: `left:${i * DW}px`, title: ruim.has(`${x.m}-${x.d}`) ? 'Tem aviso neste dia (veja o assistente)' : '' }, String(x.d), h('br'), SEMANA[x.s][0]))), h('div', { class: 'tcont' }, h('small', {}, 'folgas')));
   const conts = [];
-  const linhas = gruposEscala().map(g => {
-    if (g.tipo === 'area') return h('div', { class: 'tarea' }, h('b', {}, g.t), h('span', {}, g.sub));
-    if (g.tipo === 'cid') return h('div', { class: 'tcid' }, g.t);
-    const p = g.p, segs = segmentos(p.id, D), cont = h('div', { class: 'tcont' }); conts.push([p, cont]);
+  const linhas = []; let area = 'ou', cidade = '', bloco = null;
+  for (const g of gruposEscala()) {
+    if (g.tipo === 'area') { area = { 'Área 1': 'a1', 'Área 2': 'a2' }[g.t] || 'ou'; cidade = ''; bloco = h('div', {}); linhas.push(h('div', { class: 'tbloco' }, h('div', { class: 'tfaixa', title: g.sub, style: `background:${TOM[area][3]};color:${TOM[area][1]}` }, h('span', {}, g.t)), bloco)); continue; }
+    if (g.tipo === 'cid') { cidade = g.t === 'Folguista da área' ? 'Folguista' : cap(g.t).replace('Presidente', 'Pres.'); continue; }
+    const p = g.p, tom = TOM[p.funcao === 'soldador' ? 'so' : area], rot = cidade || (area === 'ou' ? cap(ROT_F[p.funcao || 'outro'] || '') : ''), inicio = !!cidade; cidade = '';
+    const segs = segmentos(p.id, D), cont = h('div', { class: 'tcont' }); conts.push([p, cont]);
     const track = h('div', { class: 'ttrack trk', style: `width:${W}px`, 'data-pid': p.id }, fdsDivs(), divMes.cloneNode(), iHoje >= 0 ? h('div', { class: 'thoje', style: `left:${iHoje * DW + DW / 2}px` }) : null,
       segs.map(s => { const L = s.b - s.a + 1, cv = D.slice(s.a, s.b + 1).map((x, j) => E[x.m].convocado?.[p.id]?.[x.d] ? j : -1).filter(j => j >= 0);
-        return h('div', { class: 'tb', 'data-a': s.a, 'data-b': s.b, 'data-k': s.k, title: `${CODIGOS[s.k].nome} · ${textoFaixa(D, s.a, s.b)}\nArraste para mudar os dias · puxe as pontas para esticar · botão direito apaga`, style: `left:${s.a * DW + 1}px;width:${L * DW - 2}px;background:${CODIGOS[s.k].cor};color:${CODIGOS[s.k].txt}` },
+        const claro = s.k === 'F', cor = claro ? tom : [CODIGOS[s.k].cor, CODIGOS[s.k].txt];
+        return h('div', { class: 'tb' + (claro ? ' claro' : ''), 'data-a': s.a, 'data-b': s.b, 'data-k': s.k, title: `${CODIGOS[s.k].nome} · ${textoFaixa(D, s.a, s.b)}\nArraste para mudar os dias · puxe as pontas para esticar · botão direito apaga`, style: `left:${s.a * DW + 1}px;width:${L * DW - 2}px;background:${cor[0]};color:${cor[1]}${claro ? `;box-shadow:inset 0 0 0 1px ${tom[3]}` : ''}` },
           h('i', { class: 'ha' }), h('span', {}, L >= 3 ? `${CODIGOS[s.k].nome.replace('Folga concedida', 'Concedida')} ${L}d` : L === 2 ? s.k.replace('FC', 'C').replace('FE', 'Fé').replace('AF', 'A') + '2' : ''), cv.map(j => h('em', { class: 'tconv', style: `left:${j * DW + DW / 2 - 4}px`, title: 'Chamado para trabalhar neste dia' })), h('i', { class: 'hb' })); }));
     ligarArraste(track, p, D);
-    return h('div', { class: 'trow' }, h('div', { class: 'tnome', title: `${p.nome}${p.re ? ' · RE ' + p.re : ''}` }, h('span', {}, nome2(p.nome)), h('small', {}, ROT_F[p.funcao || 'outro'])), track, cont);
-  });
+    bloco.append(h('div', { class: 'trow pes' + (inicio ? ' ini' : '') }, h('div', { class: 'tnome', style: `background:${tom[2]}`, title: `${p.nome} · ${FUNCOES[p.funcao || 'outro']}${p.re ? ' · RE ' + p.re : ''}` }, h('em', {}, rot), h('span', {}, nome2(p.nome))), track, cont));
+  }
   const tl = h('div', { class: 'tl', id: 'tl' }, h('div', { class: 'tin', style: `width:${NOME_W + W + CONT_W}px` }, cabMes, cabDia, linhas.length ? linhas : h('p', { class: 'dica', style: 'padding:16px' }, 'Nenhuma pessoa neste filtro.')));
   // Contador do mês que está na tela.
   const atualizaCont = () => {
@@ -272,7 +295,7 @@ function telaEscala() {
   };
   tl.addEventListener('scroll', atualizaCont, { passive: true });
   const filtros = h('div', { class: 'seg' }, Object.entries(FILTROS).map(([k, [r]]) => h('button', { type: 'button', class: filtro === k ? 'on' : '', onclick: () => { filtro = k; telaEscala(); } }, r)));
-  const pinceis = h('div', { class: 'seg pinc' }, h('span', {}, 'Pincel:'), Object.entries(CODIGOS).map(([k, v]) => h('button', { type: 'button', class: pincel === k ? 'on' : '', title: 'Arrastar no espaço vazio cria: ' + v.nome, onclick: () => { pincel = k; telaEscala(); } }, h('i', { style: `background:${v.cor}` }), v.nome.replace('Folga concedida', 'Concedida'))));
+  const pinceis = h('div', { class: 'seg pinc' }, h('span', {}, 'Pincel:'), Object.entries(CODIGOS).map(([k, v]) => h('button', { type: 'button', class: pincel === k ? 'on' : '', title: 'Arrastar no espaço vazio cria: ' + v.nome, onclick: () => { pincel = k; telaEscala(); } }, h('i', { style: `background:${k === 'F' ? COR_FOLGA : v.cor}` }), v.nome.replace('Folga concedida', 'Concedida'))));
   const irHoje = () => { if (mes !== mesDe()) { mes = mesDe(); rolagem = null; ouvirMes(); return desenhar(); } tl.scrollLeft = Math.max(0, iHoje * DW - 3 * DW); };
   const imp = h('button', { class: 'btn2', type: 'button', onclick: () => importar() }, 'Importar planilha');
   const todos = [...P1.l, ...P2.l], nAlto = todos.filter(x => x.nivel === 'alto').length;
@@ -284,8 +307,9 @@ function telaEscala() {
   m.replaceChildren(
     h('div', { class: 'barra', style: 'justify-content:space-between' }, h('div', { class: 'barra' }, barraMes(telaEscala), h('button', { class: 'btn2', type: 'button', onclick: irHoje }, 'Hoje'), filtros),
       h('div', { class: 'barra' }, h('button', { class: 'btn2', type: 'button', title: 'Ctrl + Z', onclick: desfazer }, '↶ Desfazer'), imp)),
-    h('div', { class: 'barra', style: 'justify-content:space-between' }, pinceis, h('small', { class: 'dica', style: 'margin:0' }, 'Arraste no espaço vazio para criar · puxe a ponta para esticar · arraste a barra para mudar · clique para detalhes · botão direito apaga')),
+    h('div', { class: 'barra', style: 'justify-content:space-between' }, pinceis),
     h('div', { class: 'tgrid' + (verAssist ? '' : ' sem') }, tl, assist));
+  ajustarAltura();
   if (rolagem) { tl.scrollLeft = rolagem.x; tl.scrollTop = rolagem.y; } else if (iHoje >= 0 && mes === mesDe()) tl.scrollLeft = Math.max(0, iHoje * DW - 5 * DW);
   atualizaCont();
 }
@@ -484,7 +508,7 @@ function telaPlantao() {
         const ruim = !p || folgando; if (ruim) semProb++;
         const cel = h('div', { class: 'wkd' + (ruim ? ' ruim' : '') + (x.s === 0 || x.s === 6 ? ' fds' : ''), title: 'Clique para escolher · arraste um nome para cá',
           onclick: () => escolherDia(cid, x) },
-          p ? h('div', { class: 'wkcard' + (pl.c ? ' cob' : ''), draggable: 'true', 'data-pid': p.id, title: `${p.nome}${pl.c ? ' · cobrindo ' + nome2(pessoas.get(pl.t)?.nome) : ''}\nArraste para outro dia ou cidade` }, h('span', {}, nome2(p.nome)), pl.c && h('small', {}, pessoas.get(pl.t) ? `no lugar de ${primeiro(pessoas.get(pl.t).nome)}` : 'cobrindo')) : h('div', { class: 'wkvazio' }, 'Sem plantão'),
+          p ? h('div', { class: 'wkcard' + (pl.c ? ' cob' : ''), draggable: 'true', 'data-pid': p.id, title: `${p.nome}${pl.c ? ' · cobrindo ' + nome2(pessoas.get(pl.t)?.nome) : ''}\nArraste para outro dia ou cidade` }, h('span', {}, nome2(p.nome))) : h('div', { class: 'wkvazio' }, 'Sem plantão'),
           folgando ? h('div', { class: 'wkerro' }, `⚠ ${primeiro(p.nome)} está de folga`) : null);
         cel.addEventListener('dragover', ev => { ev.preventDefault(); cel.classList.add('alvo'); });
         cel.addEventListener('dragleave', () => cel.classList.remove('alvo'));
@@ -503,7 +527,7 @@ function telaPlantao() {
     h('div', { class: 'barra', style: 'justify-content:space-between' },
       h('div', { class: 'barra' }, h('button', { class: 'btn2', type: 'button', 'aria-label': 'Semana anterior', onclick: () => nav(-1) }, '◀'), h('span', { class: 'mes', style: 'min-width:250px' }, `Semana ${dm(semana)} a ${dm(fim)}`), h('button', { class: 'btn2', type: 'button', 'aria-label': 'Próxima semana', onclick: () => nav(1) }, '▶'),
         h('button', { class: 'btn2', type: 'button', onclick: () => { semana = sextaDe(new Date()); telaPlantao(); } }, 'Esta semana'), h('small', { id: 'st', style: 'color:var(--medio)' }), semProb ? h('span', { class: 'aviso-faixa', style: 'padding:4px 10px' }, `${semProb} ${semProb === 1 ? 'dia com problema' : 'dias com problema'}`) : h('span', { style: 'color:var(--medio);font-weight:700' }, '✓ Semana completa')),
-      h('div', { class: 'barra' }, ger, h('button', { class: 'btn2', type: 'button', onclick: ajustesPlantao }, 'Ajustes'), h('button', { class: 'btn', type: 'button', onclick: mensagemCliente }, 'Enviar plantão'))),
+      h('div', { class: 'barra' }, escolhaCoord(), ger, h('button', { class: 'btn2', type: 'button', onclick: ajustesPlantao }, 'Ajustes'), h('button', { class: 'btn', type: 'button', onclick: mensagemCliente }, 'Enviar plantão'))),
     cidadesPlantao().length ? h('div', { class: 'wkgrid' }, h('div', { class: 'caixa wkcx', id: 'wkCx' }, grade, h('div', { class: 'wkleg' }, h('span', {}, h('i', {}), 'Plantonista da semana'), h('span', {}, h('i', { class: 'cob' }), 'No lugar de outro'))), lateral) : h('div', { class: 'caixa', style: 'padding:20px' }, h('p', { class: 'dica' }, 'Cadastre os técnicos em "Pessoas", com a função e a cidade, para montar o plantão.')));
   if ($('#wkCx')) $('#wkCx').scrollTop = rolou;
 }
@@ -517,28 +541,46 @@ function escolherDia(cid, x) {
     h('div', { class: 'linha', style: 'margin-top:14px' },
       h('button', { class: 'btn', type: 'button', onclick: () => { for (const y of ate.checked ? resto : [x]) porPlantao(cid, y.m, y.d, sel.value); dl.close(); telaPlantao(); } }, 'Salvar'), btnFechar({ close: () => dl.close() })));
 }
-// Mensagem semanal por área para o cliente: períodos de cada plantonista, com telefone, e quebra quando há cobertura.
-function textoCliente(an, cids) {
-  const dias = diasSemana(), fim = somaDias(semana, 7);
-  const blocos = cids.filter(c => tecnicosDe(c).length).map(cid => {
-    const segs = [];
-    for (const x of dias) { const pl = E[x.m]?.plantao?.[cid]?.[x.d], k = `${pl?.p || ''}|${pl?.c ? 1 : 0}`, u = segs[segs.length - 1]; if (u && u.k === k) u.b = x.dt; else segs.push({ k, a: x.dt, b: x.dt, pl }); }
-    return `*${cid}*\n` + segs.map(s => { const p = pessoas.get(s.pl?.p), num = numeroZap(p?.telefone), per = +s.a === +s.b ? dm(s.a) : `${dm(s.a)} a ${dm(s.b)}`;
-      return `${per} · ${p ? nome2(p.nome) + (s.pl.c ? ' (cobertura)' : '') + (num ? ' · ' + mostraZap(num) : '') : 'sem plantonista'}`; }).join('\n');
-  });
-  return `*ENGEMONT · PLANTÃO GASISTAS — ${an.toUpperCase()}*\nSemana de ${dm(semana)} (sex 16h) a ${dm(fim)} (sex 16h)\n\n${blocos.join('\n\n')}`;
+// Coordenador de plantão: com um só cadastrado, é sempre ele. Com mais de um, vale o escolhido na semana.
+const coordenadores = () => ativos().filter(p => p.funcao === 'coordenador').sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+const coordDaSemana = () => { const l = coordenadores(); return l.find(p => p.id === cfg.coord_semana?.[isoLocal(semana)]) || l[0]; };
+function escolhaCoord() {
+  const l = coordenadores(); if (l.length < 2) return null;
+  const s = h('select', { 'aria-label': 'Coordenador de plantão da semana', title: 'Coordenador de plantão da semana', style: 'width:auto', onchange: async () => {
+    const k = isoLocal(semana); try { await C.F.setDoc(ref('tt_config', 'geral'), { coord_semana: { [k]: s.value } }, { merge: true }); (cfg.coord_semana ||= {})[k] = s.value; toast('Coordenador da semana salvo.'); } catch (e) { aviso('Não foi possível salvar', msgErro(e)); telaPlantao(); }
+  } }, l.map(p => h('option', { value: p.id, selected: p.id === coordDaSemana().id }, 'Coordenador: ' + nome2(p.nome))));
+  return s;
+}
+const comTel = p => { const n = numeroZap(p.telefone); return nome2(p.nome) + (n ? ' · ' + mostraZap(n) : ''); };
+const periodo = s => +s.a === +s.b ? dm(s.a) : `${dm(s.a)} a ${dm(s.b)}`;
+const soldadores = () => ativos().filter(p => p.funcao === 'soldador').sort((a, b) => CIDADES.indexOf(a.cidade) - CIDADES.indexOf(b.cidade) || String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+// Uma mensagem só para o cliente: coordenador, as áreas com os períodos de cada plantonista e, no fim, os soldadores que não estão de folga.
+function textoCliente() {
+  const dias = diasSemana(), partes = [`*ENGEMONT · PLANTÃO*\nSemana de ${dm(semana)} (sex 16h) a ${dm(somaDias(semana, 7))} (sex 16h)`], co = coordDaSemana();
+  if (co) partes.push(`*COORDENADOR DE PLANTÃO*\n${comTel(co)}`);
+  for (const [an, cids] of cidadesPlantao()) {
+    partes.push(`*${an.toUpperCase()}*`);
+    for (const cid of cids) {
+      const segs = [];
+      for (const x of dias) { const pl = E[x.m]?.plantao?.[cid]?.[x.d], k = `${pl?.p || ''}|${pl?.c ? 1 : 0}`, u = segs[segs.length - 1]; if (u && u.k === k) u.b = x.dt; else segs.push({ k, a: x.dt, b: x.dt, pl }); }
+      partes.push(`*${cid}*\n` + segs.map(s => { const p = pessoas.get(s.pl?.p), num = numeroZap(p?.telefone); return `${periodo(s)} · ${p ? nome2(p.nome) + (s.pl.c ? ' (cobertura)' : '') + (num ? ' · ' + mostraZap(num) : '') : 'sem plantonista'}`; }).join('\n'));
+    }
+  }
+  const sol = soldadores().map(p => {
+    const segs = []; dias.forEach((x, i) => { if (deFolga(E[x.m], p.id, x.d)) return; const u = segs[segs.length - 1]; if (u && u.i === i - 1) { u.b = x.dt; u.i = i; } else segs.push({ a: x.dt, b: x.dt, i }); });
+    const n = numeroZap(p.telefone); return segs.length ? `${segs.map(periodo).join(' e ')} · ${nome2(p.nome)}${p.cidade ? ` (${cap(p.cidade)})` : ''}${n ? ' · ' + mostraZap(n) : ''}` : '';
+  }).filter(Boolean);
+  if (sol.length) partes.push('*SOLDADORES*\n' + sol.join('\n'));
+  return partes.join('\n\n');
 }
 function mensagemCliente() {
-  const semTel = ativos().filter(p => GAS.includes(p.funcao) && !numeroZap(p.telefone));
-  const partes = cidadesPlantao().map(([an, cids]) => {
-    const txt = h('textarea', { rows: 14, style: 'width:100%;font-family:inherit;font-size:13px', 'aria-label': 'Mensagem ' + an }); txt.value = textoCliente(an, cids);
-    return h('div', { class: 'caixa', style: 'padding:12px' }, h('b', {}, an), txt, h('div', { class: 'linha', style: 'margin-top:8px' },
-      h('button', { class: 'btn', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(txt.value); toast('Mensagem copiada.'); } catch { txt.select(); document.execCommand('copy'); toast('Mensagem copiada.'); } } }, 'Copiar'),
-      h('button', { class: 'btn2', type: 'button', onclick: () => window.open(`https://wa.me/?text=${encodeURIComponent(txt.value)}`, '_blank', 'noopener') }, 'Abrir WhatsApp')));
-  });
-  const d = janela(`Enviar plantão · semana ${dm(semana)}`, 'xl', h('p', { class: 'dica' }, 'Uma mensagem por área. Você pode ajustar o texto antes de copiar. No WhatsApp, escolha o contato ou o grupo do cliente.'),
-    semTel.length ? h('p', { class: 'aviso-faixa' }, `Sem telefone cadastrado: ${semTel.map(p => nome2(p.nome)).join(', ')}. Complete em "Pessoas" para aparecer na mensagem.`) : null,
-    h('div', { class: 'g' }, partes), h('div', { class: 'linha' }, btnFechar({ close: () => d.close() })));
+  const co = coordDaSemana(), semTel = [co, ...ativos().filter(p => GAS.includes(p.funcao)), ...soldadores()].filter(p => p && !numeroZap(p.telefone));
+  const txt = h('textarea', { 'aria-label': 'Mensagem do plantão' }); txt.value = textoCliente();
+  const d = janela(`Enviar plantão · semana ${dm(semana)}`, 'travada', h('div', { class: 'mio' },
+    co ? null : h('p', { class: 'aviso-faixa' }, 'Nenhum coordenador cadastrado. Em "Pessoas", coloque a função Coordenador para o nome sair no topo da mensagem.'),
+    semTel.length ? h('p', { class: 'aviso-faixa' }, `Sem telefone cadastrado: ${semTel.map(p => nome2(p.nome)).join(', ')}.`) : null, txt),
+    h('div', { class: 'pes2' }, h('button', { class: 'btn', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(txt.value); } catch { txt.select(); document.execCommand('copy'); } toast('Mensagem copiada.'); } }, 'Copiar'),
+      h('button', { class: 'btn2', type: 'button', onclick: () => window.open(`https://wa.me/?text=${encodeURIComponent(txt.value)}`, '_blank', 'noopener') }, 'Abrir WhatsApp'), h('button', { class: 'btn2 fim', type: 'button', onclick: () => d.close() }, 'Fechar')));
 }
 
 function ajustesPlantao() {
@@ -655,7 +697,7 @@ function telaEnvio() {
   const cidades = CIDADES.filter(c => ativos().some(p => p.cidade === c));
   const selC = h('select', { 'aria-label': 'Cidade' }, cidades.map(c => h('option', { value: c }, c)));
   const verCidade = h('button', { class: 'btn2', type: 'button', onclick: () => { const c = imagemCidade(selC.value, esc); mostrarImagem(`Escala de ${selC.value}`, c, `Escala_${semAcento(selC.value).replace(/\W+/g, '_')}_${mes}.png`); } }, 'Ver escala da cidade');
-  const linhas = ordenar(ativos()).map(p => { const num = numeroZap(p.telefone);
+  const linhas = ordenar(daEscala()).map(p => { const num = numeroZap(p.telefone);
     return h('tr', {}, h('td', {}, p.nome), h('td', {}, FUNCOES[p.funcao || 'outro']), h('td', {}, p.cidade || '-'), h('td', {}, num ? mostraZap(num) : h('span', { style: 'color:var(--alerta)' }, 'sem telefone')),
       h('td', {}, h('button', { class: 'btn2', type: 'button', onclick: () => enviarPessoa(p) }, 'Ver e enviar'))); });
   m.replaceChildren(h('div', { class: 'barra', style: 'justify-content:space-between' }, barraMes(telaEnvio), h('div', { class: 'linha', style: 'align-items:center' }, selC, verCidade)),
@@ -725,29 +767,42 @@ async function ativarCelular(p) {
 /* ---------- tela: mapa ---------- */
 const chaveHora = d => `${d.getFullYear()}${dois(d.getMonth() + 1)}${dois(d.getDate())}${dois(d.getHours())}`;
 let mapa = null, camadaVivo = null, camadaRota = null, ultimas = {};
+// Vermelho: de folga, férias ou afastado. Azul: celular não ativado ou sem enviar. Verde: enviando agora.
+const COR_MAPA = { verde: '#16A34A', azul: '#2563EB', vermelho: '#DC2626' };
 function statusDe(p) {
-  const hoje = new Date(), d = hoje.getDate();
-  if (escHoje && deFolga(escHoje, p.id, d)) return { cor: 'azul', txt: CODIGOS[escHoje.dias[p.id][d]].nome };
-  if (!p.ativado_em) return { cor: 'cinza', txt: 'Celular não ativado' };
-  const u = ultimas[p.id]; if (!u) return { cor: 'vermelho', txt: 'Sem envio nas últimas 12 horas' };
-  const min = Math.round((Date.now() - new Date(u.t)) / 6e4);
-  return min <= 15 ? { cor: 'verde', txt: `Agora (há ${min} min)` } : min <= 120 ? { cor: 'amarelo', txt: `Último envio há ${min} min` } : { cor: 'vermelho', txt: `Sem envio há ${Math.floor(min / 60)} h` };
+  const d = new Date().getDate();
+  if (escHoje && deFolga(escHoje, p.id, d)) return { cor: 'vermelho', folga: true, txt: CODIGOS[escHoje.dias[p.id][d]].nome };
+  if (!p.ativado_em) return { cor: 'azul', txt: 'Celular não ativado' };
+  const u = ultimas[p.id]; if (!u) return { cor: 'azul', txt: 'Sem envio nas últimas 12 horas' };
+  const min = Math.max(0, Math.round((Date.now() - new Date(u.t)) / 6e4));
+  return min <= 15 ? { cor: 'verde', txt: min ? `Enviando (há ${min} min)` : 'Enviando agora' } : { cor: 'azul', txt: `Sem envio há ${min < 120 ? min + ' min' : Math.floor(min / 60) + ' h'}` };
 }
 async function telaMapa() {
-  const m = $('#vista'), lista = h('div', { class: 'lista-p' }), selP = h('select', { 'aria-label': 'Pessoa' }, ordenar(ativos().filter(p => p.celular)).map(p => h('option', { value: p.id }, p.nome))), data = h('input', { type: 'date', value: isoLocal(), 'aria-label': 'Data', style: 'width:150px' }), info = h('p', { class: 'dica', style: 'margin:0' }), faixa = h('div', {});
-  const ver = h('button', { class: 'btn', type: 'button', onclick: () => ocupado(ver, () => trajeto(selP.value, data.value, info)) }, 'Ver trajeto do dia');
-  m.replaceChildren(faixa, h('div', { class: 'barra' }, selP, data, ver, h('button', { class: 'btn2', type: 'button', onclick: () => { camadaRota?.clearLayers(); info.textContent = ''; } }, 'Limpar trajeto'), h('button', { class: 'btn2', type: 'button', onclick: arquivar }, 'Arquivar histórico'), info),
+  const m = $('#vista'), lista = h('div', { class: 'lista-p' }), selP = h('select', { class: 'quem', 'aria-label': 'Pessoa', onchange: () => escolher(selP.value) }, h('option', { value: '' }, 'Escolha o técnico'), ordenar(ativos().filter(p => p.celular)).map(p => h('option', { value: p.id }, p.nome))), data = h('input', { type: 'date', value: isoLocal(), 'aria-label': 'Data', style: 'width:150px' }), info = h('p', { class: 'dica rota-info', style: 'margin:0' }), faixa = h('div', {});
+  let desenharVivo = () => {};
+  const limparRota = () => { camadaRota?.clearLayers(); info.textContent = ''; };
+  // A lista da esquerda e o campo de cima mostram sempre a mesma pessoa.
+  const escolher = pid => { selP.value = pid; limparRota(); desenharVivo(); lista.querySelector('.sel')?.scrollIntoView({ block: 'nearest' }); if (pid) irAtual(); };
+  const irAtual = () => {
+    if (!mapa) return; const p = pessoas.get(selP.value);
+    if (!p) { const l = ativos().filter(x => x.celular && ultimas[x.id] && !statusDe(x).folga).map(x => [ultimas[x.id].la, ultimas[x.id].lo]); if (l.length) mapa.fitBounds(l, { padding: [40, 40], maxZoom: 15 }); info.textContent = l.length ? `${l.length} ${l.length === 1 ? 'pessoa' : 'pessoas'} no mapa.` : 'Ninguém enviou a localização nas últimas 12 horas.'; return; }
+    const s = statusDe(p), u = ultimas[p.id];
+    if (s.folga || !u) { info.textContent = `${nome2(p.nome)}: ${s.txt}.`; return; }
+    mapa.setView([u.la, u.lo], 16); info.textContent = `${nome2(p.nome)}: última posição às ${hora(u.t)}.`;
+  };
+  const ver = h('button', { class: 'btn', type: 'button', onclick: () => { if (!selP.value) return aviso('Escolha o técnico', 'Clique em um nome da lista para ver o trajeto.'); ocupado(ver, () => trajeto(selP.value, data.value, info)); } }, 'Ver trajeto do dia');
+  m.replaceChildren(faixa, h('div', { class: 'barra' }, selP, data, ver, h('button', { class: 'btn2', type: 'button', onclick: irAtual }, 'Localização atual'), h('button', { class: 'btn2', type: 'button', onclick: limparRota }, 'Limpar trajeto'), h('button', { class: 'btn2', type: 'button', onclick: () => telaRelatorio(selP.value, data.value) }, 'Gerar relatório'), h('button', { class: 'btn2', type: 'button', onclick: arquivar }, 'Arquivar histórico'), info),
     h('div', { class: 'mapa' }, lista, h('div', { id: 'mapa' })));
   try { await carregarLeaflet(); } catch { return $('#mapa').replaceChildren(h('p', { class: 'dica', style: 'padding:20px' }, 'Não foi possível carregar o mapa. Confira a internet.')); }
-  mapa = L.map('mapa').setView([-21.8, -48.8], 7);
+  mapa = L.map('mapa').setView([-21.8, -48.8], 7); new ResizeObserver(() => mapa?.invalidateSize()).observe($('#mapa'));
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa);
   camadaVivo = L.layerGroup().addTo(mapa); camadaRota = L.layerGroup().addTo(mapa);
-  const desenharVivo = () => {
+  desenharVivo = () => {
     camadaVivo.clearLayers(); const pts = [];
     const ps = ordenar(ativos().filter(p => p.celular));
     lista.replaceChildren(...(ps.length ? ps.map(p => { const s = statusDe(p), u = ultimas[p.id];
-      if (u && s.cor !== 'azul') { const mk = L.circleMarker([u.la, u.lo], { radius: 9, color: '#fff', weight: 2, fillColor: { verde: '#16A34A', amarelo: '#F59E0B', vermelho: '#DC2626', cinza: '#9CA3AF' }[s.cor], fillOpacity: 1 }).bindTooltip(primeiro(p.nome), { permanent: true, direction: 'right', offset: [8, 0] }).bindPopup(`<b>${p.nome.replace(/</g, '')}</b><br>${hora(u.t)} · ${br(isoLocal(new Date(u.t)))}${u.ba != null ? '<br>Bateria ' + u.ba + '%' : ''}${u.pr ? '<br>Precisão ' + Math.round(u.pr) + ' m' : ''}`); camadaVivo.addLayer(mk); pts.push([u.la, u.lo]); }
-      return h('button', { type: 'button', onclick: () => { if (u) mapa.setView([u.la, u.lo], 15); selP.value = p.id; } }, h('span', {}, p.nome, h('small', {}, `${p.cidade || FUNCOES[p.funcao]} · ${s.txt}`)), h('span', { class: 'pt ' + s.cor })); }) : [h('p', { class: 'dica', style: 'padding:12px' }, 'Ninguém com celular corporativo cadastrado.')]));
+      if (u && !s.folga) { const mk = L.circleMarker([u.la, u.lo], { radius: 9, color: '#fff', weight: 2, fillColor: COR_MAPA[s.cor], fillOpacity: 1 }).bindTooltip(primeiro(p.nome), { permanent: true, direction: 'right', offset: [8, 0] }).bindPopup(`<b>${p.nome.replace(/</g, '')}</b><br>${hora(u.t)} · ${br(isoLocal(new Date(u.t)))}${u.ba != null ? '<br>Bateria ' + u.ba + '%' : ''}${u.pr ? '<br>Precisão ' + Math.round(u.pr) + ' m' : ''}`); camadaVivo.addLayer(mk); pts.push([u.la, u.lo]); }
+      return h('button', { type: 'button', class: selP.value === p.id ? 'sel' : '', 'aria-pressed': String(selP.value === p.id), onclick: () => escolher(p.id) }, h('span', {}, p.nome, h('small', {}, `${p.cidade || FUNCOES[p.funcao]} · ${s.txt}`)), h('span', { class: 'pt ' + s.cor })); }) : [h('p', { class: 'dica', style: 'padding:12px' }, 'Ninguém com celular corporativo cadastrado.')]));
     if (pts.length && !mapa._ajustou) { mapa.fitBounds(pts, { padding: [40, 40], maxZoom: 13 }); mapa._ajustou = true; }
   };
   pararMapa();
@@ -765,7 +820,72 @@ async function trajeto(pid, dia, info) {
   if (!pts.length) { info.textContent = `Nenhuma localização de ${curto(pessoas.get(pid)?.nome)} em ${br(dia)}.`; return; }
   const ll = pts.map(p => [p.la, p.lo]); camadaRota.addLayer(L.polyline(ll, { color: '#B91C1C', weight: 4, opacity: .8 }));
   pts.forEach((p, i) => camadaRota.addLayer(L.circleMarker([p.la, p.lo], { radius: i === 0 || i === pts.length - 1 ? 7 : 4, color: '#B91C1C', fillColor: i === pts.length - 1 ? '#B91C1C' : '#fff', fillOpacity: 1, weight: 2 }).bindPopup(`${hora(p.t)}${p.ba != null ? ' · bateria ' + p.ba + '%' : ''}`)));
-  mapa.fitBounds(ll, { padding: [40, 40] }); info.textContent = `${pts.length} pontos · de ${hora(pts[0].t)} a ${hora(pts[pts.length - 1].t)}.`;
+  mapa.fitBounds(ll, { padding: [40, 40] }); info.textContent = `${pts.length} ${pts.length === 1 ? 'ponto' : 'pontos'} · de ${hora(pts[0].t)} a ${hora(pts[pts.length - 1].t)}.`;
+}
+/* ---------- relatório de localização ---------- */
+const metros = (a, b) => { const r = Math.PI / 180, x = (b.lo - a.lo) * r * Math.cos((a.la + b.la) / 2 * r), y = (b.la - a.la) * r; return Math.hypot(x, y) * 6371000; };
+const FALHA_MIN = 15;
+// Junta os envios seguidos do mesmo lugar numa parada. Mais de 15 minutos sem enviar vira uma linha "sem envio".
+function paradas(pts) {
+  const r = []; let at = null;
+  for (const p of pts) {
+    if (at) {
+      const ult = at.pts[at.pts.length - 1], min = (new Date(p.t) - new Date(ult.t)) / 6e4;
+      if (min > FALHA_MIN) { r.push({ falha: true, a: ult.t, b: p.t }); at = null; }
+      else if (metros(at, p) <= Math.max(120, Math.min(250, p.pr || 0))) { at.pts.push(p); at.b = p.t; if ((p.pr ?? 999) < (at.pr ?? 999)) Object.assign(at, { la: p.la, lo: p.lo, pr: p.pr }); continue; }
+    }
+    at = { la: p.la, lo: p.lo, pr: p.pr, a: p.t, b: p.t, pts: [p] }; r.push(at);
+  }
+  return r;
+}
+// Rua pelo OpenStreetMap (Nominatim): vai só a posição, sem nome de ninguém. Uma consulta por segundo, como o serviço pede; o que já foi achado fica guardado neste computador.
+let ruas = null, proxima = 0;
+const chaveRua = p => `${p.la.toFixed(4)},${p.lo.toFixed(4)}`;
+const ruasSalvas = () => { if (!ruas) { try { ruas = new Map(JSON.parse(localStorage.getItem('tt_ruas') || '[]')); } catch { ruas = new Map(); } } return ruas; };
+async function buscarRua(p) {
+  const m = ruasSalvas(), k = chaveRua(p); if (m.has(k)) return m.get(k);
+  const falta = proxima - Date.now(); if (falta > 0) await new Promise(ok => setTimeout(ok, falta)); proxima = Date.now() + 1100;
+  const [la, lo] = k.split(','), r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=pt-BR&lat=${la}&lon=${lo}`);
+  if (!r.ok) throw new Error('rua ' + r.status);
+  const a = (await r.json()).address || {}, v = { r: [a.road || a.pedestrian || a.footway || a.path || '', a.house_number].filter(Boolean).join(', '), b: a.suburb || a.neighbourhood || a.quarter || a.city_district || '', c: a.city || a.town || a.village || a.municipality || '' };
+  m.set(k, v); return v;
+}
+const guardarRuas = () => { try { localStorage.setItem('tt_ruas', JSON.stringify([...ruasSalvas()].slice(-3000))); } catch { } };
+function telaRelatorio(pid, dia) {
+  const quem = campo('Técnico', { opcoes: [['', 'Todos'], ...ordenar(ativos().filter(p => p.celular)).map(p => [p.id, p.nome])], value: pid || '' }, 'cheia'), de = campo('De', { type: 'date', value: dia || isoLocal(), max: isoLocal() }), ate = campo('Até', { type: 'date', value: dia || isoLocal(), max: isoLocal() });
+  const st = h('p', { class: 'dica', role: 'status', style: 'margin:12px 0 0' }, 'Uma linha por parada, com rua, chegada e saída. A rua é aproximada, pelo GPS.'), btn = h('button', { class: 'btn', type: 'button', onclick: () => ocupado(btn, gerar) }, 'Gerar planilha'); let fechou = false;
+  async function gerar() {
+    const a = de.i.value, b = ate.i.value; if (!a || !b || a > b) return aviso('Confira as datas', 'Preencha as duas datas, da mais antiga para a mais nova.');
+    const dias = Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5) + 1; if (dias > 31) return aviso('Período grande', 'Escolha no máximo 31 dias por vez.');
+    st.textContent = 'Lendo as localizações...'; let docs = [];
+    if (quem.i.value) for (let i = 0; i < dias; i++) docs.push(...ler(await C.F.getDocs(C.F.query(col('tt_rotas'), C.F.where('pessoa', '==', quem.i.value), C.F.where('dia', '==', isoLocal(somaDias(new Date(a + 'T12:00'), i)))))));
+    else docs = ler(await C.F.getDocs(C.F.query(col('tt_rotas'), C.F.where('dia', '>=', a), C.F.where('dia', '<=', b))));
+    const por = new Map(); for (const d of docs) { const k = `${d.pessoa}|${d.dia}`; por.set(k, [...(por.get(k) || []), ...(d.pontos || [])]); }
+    const linhas = [...por].map(([k, pts]) => { const [id, dd] = k.split('|'); return { p: pessoas.get(id) || { nome: 'Removido do cadastro' }, dd, l: paradas(pts.sort((x, y) => x.t.localeCompare(y.t))) }; }).sort((x, y) => x.p.nome.localeCompare(y.p.nome, 'pt-BR') || x.dd.localeCompare(y.dd)).flatMap(x => x.l.map(l => ({ ...l, p: x.p, dd: x.dd })));
+    if (!linhas.length) { st.textContent = ''; return aviso('Nada para o relatório', 'Nenhuma localização nesse período.'); }
+    const buscar = [...new Map(linhas.filter(l => !l.falha && !ruasSalvas().has(chaveRua(l))).map(l => [chaveRua(l), l])).values()], min = Math.ceil(buscar.length * 1.2 / 60);
+    // O serviço gratuito aceita só pedidos pequenos e pontuais.
+    if (buscar.length > 200) { st.textContent = ''; return aviso('Muitos lugares', `São ${buscar.length} lugares nesse período. O serviço gratuito de ruas aceita só pedidos pequenos: escolha menos dias ou um técnico por vez.`); }
+    if (min > 1 && !await aviso('Vai demorar um pouco', `São ${buscar.length} lugares para descobrir a rua, cerca de ${min} minutos. Deixe esta janela aberta.`, [['Continuar', true], ['Cancelar', false]])) { st.textContent = ''; return; }
+    let erros = 0, semRua = 0;
+    for (let i = 0; i < buscar.length; i++) {
+      if (fechou) return; if (erros >= 3) { semRua += buscar.length - i; break; }
+      st.textContent = `Procurando as ruas: ${i + 1} de ${buscar.length}`;
+      try { await buscarRua(buscar[i]); erros = 0; } catch (e) { console.error(e); erros++; semRua++; }
+    }
+    guardarRuas(); if (fechou) return; await carregarXLSX();
+    const num = iso => { const d = new Date(iso); return (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()) / 864e5) + 25569; }, cel = (v, z) => ({ t: 'n', v, z });
+    const ws = XLSX.utils.aoa_to_sheet([['TÉCNICO', 'RE', 'DATA', 'CHEGADA', 'SAÍDA', 'TEMPO', 'RUA', 'BAIRRO', 'CIDADE', 'OBSERVAÇÃO', 'MAPA'], ...linhas.map(l => {
+      const ini = num(l.a), fim = num(l.b), v = l.falha ? null : ruasSalvas().get(chaveRua(l));
+      const obs = l.falha ? 'Sem envio de localização' : [ini === fim && 'Passagem', !v && 'Rua não consultada', v && !v.r && 'Rua não encontrada', l.pr > 200 && `Posição imprecisa (${Math.round(l.pr)} m)`].filter(Boolean).join(', ');
+      return [l.p.nome, l.p.re || '', cel(Math.floor(num(l.dd + 'T12:00')), 'dd/mm/yyyy'), cel(ini % 1, 'hh:mm'), cel(fim % 1, 'hh:mm'), cel(Math.max(0, fim - ini), '[h]:mm'), v?.r || '', v?.b || '', v?.c || '', obs, l.falha ? '' : { t: 's', v: 'Abrir no mapa', l: { Target: `https://maps.google.com/?q=${l.la},${l.lo}` } }];
+    }), [], ['Endereços: © colaboradores do OpenStreetMap. Rua e número são aproximados, pela posição do GPS.']]);
+    ws['!cols'] = [34, 8, 12, 10, 10, 9, 40, 26, 22, 34, 16].map(wch => ({ wch })); ws['!autofilter'] = { ref: `A1:K${linhas.length + 1}` };
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Localizações'); XLSX.writeFile(wb, `TeamTrack_relatorio_${quem.i.value ? semAcento(primeiro(pessoas.get(quem.i.value)?.nome)) : 'todos'}_${a}${b === a ? '' : '_a_' + b}.xlsx`);
+    st.textContent = `Planilha baixada com ${linhas.length} ${linhas.length === 1 ? 'linha' : 'linhas'}.${semRua ? ` ${semRua} ${semRua === 1 ? 'lugar ficou' : 'lugares ficaram'} sem a rua, porque o serviço de mapas não respondeu. Gere de novo mais tarde para completar.` : ''}`;
+  }
+  const d = janela('Relatório de localização', '', h('div', { class: 'g', style: 'margin:0' }, quem.el, de.el, ate.el), st, h('div', { class: 'linha', style: 'margin-top:14px' }, btn, btnFechar({ close: () => d.close() })));
+  d.addEventListener('close', () => { fechou = true; });
 }
 function arquivar() {
   const lim = new Date(); lim.setDate(lim.getDate() - 90);
@@ -800,6 +920,7 @@ function telaAcessos() {
 function desenhar() {
   if (!$('#vista')) return;
   document.querySelectorAll('header [data-v]').forEach(b => b.classList.toggle('ativo', b.dataset.v === vista));
+  document.body.classList.toggle('nomapa', vista === 'mapa');
   if (vista !== 'mapa') { pararMapa(); pararMapa = () => {}; mapa = null; }
   ({ escala: telaEscala, plantao: telaPlantao, envio: telaEnvio, pessoas: telaPessoas, mapa: () => { if (!mapa) telaMapa(); } }[vista])();
 }
