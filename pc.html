@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TeamTrack PRO</title>
-<link rel="icon" href="icone-192.png?v=7"><link rel="stylesheet" href="base.css?v=7">
+<link rel="icon" href="icone-192.png?v=8"><link rel="stylesheet" href="base.css?v=8">
 <style>
 header{padding:9px 16px;gap:6px;flex-wrap:wrap}header .marca{flex:none;margin-right:auto}.marca svg{height:18px}
 header .btn,header .btn2{padding:6px 10px;font-size:13px;border-radius:10px}header .ativo{background:var(--texto);color:#fff;border-color:var(--texto)}
@@ -71,13 +71,13 @@ main>.tgrid,main>.wkgrid{flex:1 1 0;min-height:320px;grid-template-rows:minmax(0
 /* Mapa: nada rola além da lista */
 @media(min-width:900px){body.nomapa{overflow:hidden}body.nomapa #app{height:100vh;height:100dvh;min-height:0}body.nomapa main{overflow:hidden}.nomapa .mapa,.nomapa #mapa{min-height:0}.nomapa .lista-p{max-height:none;min-height:0}}
 .tdia.ruim::after{left:15px;bottom:-2px;width:4px;height:4px}.barra .rota-info{flex-basis:100%;min-height:18px}.barra select.quem{width:300px}.lista-p button.sel{background:#C4CAD4;box-shadow:inset 4px 0 0 var(--texto)}.lista-p button.sel small{color:#374151}
-dialog.travada[open]{display:flex;flex-direction:column;padding:0;overflow:hidden}.travada>h3{padding:18px 22px 0}.travada>.mio{flex:1;min-height:0;overflow:auto;padding:0 22px 14px}.travada>.pes2{display:flex;flex-wrap:wrap;gap:10px;padding:12px 22px;border-top:1px solid var(--linha)}.travada .fim{margin-left:auto}.travada .perio{align-items:flex-end;margin-bottom:10px}.travada .perio label{width:170px}.travada .aviso-faixa{margin:0 0 8px;padding:7px 12px}.travada textarea{height:46vh;min-height:180px;font-family:inherit;font-size:13px}
+dialog.travada[open]{display:flex;flex-direction:column;padding:0;overflow:hidden}.travada>h3{padding:18px 22px 0}.travada>.mio{flex:1;min-height:0;overflow:auto;padding:0 22px 14px}.travada>.pes2{display:flex;flex-wrap:wrap;gap:10px;padding:12px 22px;border-top:1px solid var(--linha)}.travada .fim{margin-left:auto}.sug.feito{border-left-color:var(--ok);opacity:.8}.travada img{display:block;width:100%;height:auto;border:1px solid var(--linha);border-radius:8px}.travada .perio{align-items:flex-end;margin-bottom:10px}.travada .perio label{width:170px}.travada .aviso-faixa{margin:0 0 8px;padding:7px 12px}.travada textarea{height:46vh;min-height:180px;font-family:inherit;font-size:13px}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 </head>
 <body><div id="app"><div class="centro">Carregando...</div></div>
 <script type="module">
-import * as C from './comum.js?v=7';
+import * as C from './comum.js?v=8';
 const { $, h, aviso, toast, br, isoLocal, dois, chave, semAcento, MESES, SEMANA, diasNoMes, diaSemana, nomeMes, mesDe, somaMes, curto, primeiro, hora, CIDADES, MODO_PADRAO, FUNCOES, ORDEM_FUNCAO, CODIGOS, fora, msgErro, marca, rodape, comecar, sair, botoesImagem, criarLogin, esperar } = C;
 const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', LEAF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
 const script = (url, ok) => ok() ? Promise.resolve() : new Promise((res, no) => document.head.append(h('script', { src: url, onload: res, onerror: () => no({ code: 'unavailable' }) })));
@@ -153,6 +153,13 @@ function gruposEscala() {
   return out;
 }
 
+/* ---------- avisos aceitos com OK ---------- */
+// Fica no documento do mês: { aviso: situação aceita }. Se a situação mudar, o aviso volta sozinho.
+let verOks = false;
+const chaveOk = x => x.pid ? 'folgas ' + x.pid : x.txt, situacaoOk = x => x.pid ? x.qtd : 1;
+const aceito = x => E[x.m]?.ok?.[chaveOk(x)] === situacaoOk(x);
+function aceitar(l, sim) { for (const x of l) { const o = (E[x.m].ok ||= {}); if (sim) o[chaveOk(x)] = situacaoOk(x); else delete o[chaveOk(x)]; sujar(x.m); } agendarGravacao(); telaEscala(); }
+
 /* ---------- problemas da escala e sugestões do assistente ---------- */
 const rotDia = (m, d) => `${dois(d)}/${m.slice(5)}`;
 const mesCurto = m => MESES[Number(m.slice(5)) - 1].slice(0, 3).toLowerCase();
@@ -178,7 +185,7 @@ function problemas(m) {
   for (const p of daEscala()) {
     if (p.funcao === 'outro') continue;
     const v = Object.values(e.dias?.[p.id] || {}), f = v.filter(c => c === 'F').length;
-    if (f !== 5 && !v.some(c => c === 'FE' || c === 'AF')) l.push({ m, pid: p.id, txt: `${curto(p.nome)}: ${f} de 5 folgas em ${mesCurto(m)}`, nivel: f > 5 ? 'alto' : 'medio', fix: f < 5 ? sugerirDia(m, p, regras) : null });
+    if (f !== 5 && !v.some(c => c === 'FE' || c === 'AF')) l.push({ m, pid: p.id, qtd: f, txt: `${curto(p.nome)}: ${f} de 5 folgas em ${mesCurto(m)}`, nivel: f > 5 ? 'alto' : 'medio', fix: f < 5 ? sugerirDia(m, p, regras) : null });
   }
   for (let d = 1; d <= n; d++) for (const r of regras) if (r.ruim(e, d)) {
     dias.add(d);
@@ -261,7 +268,7 @@ function telaEscala() {
   const D = diasFaixa(), N = D.length, W = N * DW, hoje = isoLocal(), iHoje = D.findIndex(x => `${x.m}-${dois(x.d)}` === hoje);
   // O assistente mostra só o que tem a ver com o filtro escolhido (Gasistas, Soldadores, Ajudantes ou Todos).
   const vis = p => !!p && FILTROS[filtro][1](p), doFiltro = x => x.pid ? vis(pessoas.get(x.pid)) : (x.regra?.ps || []).some(vis);
-  const P1 = { l: problemas(mes).l.filter(doFiltro) }, P2 = { l: problemas(m2).l.filter(doFiltro) }, ruim = new Set();
+  const A1 = problemas(mes).l.filter(doFiltro), A2 = problemas(m2).l.filter(doFiltro), P1 = { l: A1.filter(x => !aceito(x)) }, P2 = { l: A2.filter(x => !aceito(x)) }, oks = [...A1, ...A2].filter(aceito), ruim = new Set();
   for (const x of [...P1.l, ...P2.l]) if (x.d) for (let d = x.d; d <= x.d2; d++) ruim.add(`${x.m}-${d}`);
   const fdsDivs = () => D.map((x, i) => x.s === 0 || x.s === 6 ? h('div', { class: 'tfds', style: `left:${i * DW}px` }) : null).filter(Boolean);
   const divMes = h('div', { class: 'tdiv', style: `left:${diasNoMes(mes) * DW}px` });
@@ -302,9 +309,11 @@ function telaEscala() {
   const todos = [...P1.l, ...P2.l], nAlto = todos.filter(x => x.nivel === 'alto').length;
   const assist = h('aside', { class: 'assist' + (verAssist ? '' : ' fechado') }, h('div', { class: 'ah' }, h('b', {}, 'Assistente da escala'), h('button', { class: 'btn2 mini', type: 'button', onclick: () => { verAssist = !verAssist; telaEscala(); } }, verAssist ? 'Recolher' : `Abrir (${todos.length})`)),
     verAssist ? [h('p', { class: 'dica', style: 'margin:2px 0 8px' }, todos.length ? `${todos.length} ${todos.length === 1 ? 'ponto' : 'pontos'} para olhar${nAlto ? ` · ${nAlto} ${nAlto === 1 ? 'conflito' : 'conflitos'}` : ''}.` : ''),
-      todos.length ? [[mes, P1.l], [m2, P2.l]].filter(([, l]) => l.length).map(([mm, l]) => h('div', {}, h('div', { class: 'amesh' }, nomeMes(mm).replace(/^./, c => c.toUpperCase())), l.slice(0, 60).map(x => h('div', { class: 'sug ' + x.nivel }, h('div', {}, x.txt),
-        h('div', { class: 'linha', style: 'margin-top:6px;gap:6px' }, x.d || x.pid ? h('button', { class: 'btn2 mini', type: 'button', onclick: () => irPara(x, D) }, 'Ver') : null, x.fix ? h('button', { class: 'btn mini', type: 'button', onclick: x.fix.fn }, x.fix.rot) : null)))))
-        : h('p', { class: 'ok', style: 'font-weight:700;color:var(--ok)' }, '✓ Nenhum problema nos dois meses.')] : null);
+      todos.length ? [[mes, P1.l], [m2, P2.l]].filter(([, l]) => l.length).map(([mm, l]) => h('div', {}, h('div', { class: 'amesh', style: 'display:flex;justify-content:space-between;align-items:center;gap:6px' }, nomeMes(mm).replace(/^./, c => c.toUpperCase()), l.filter(x => x.pid).length > 1 ? h('button', { class: 'btn2 mini', type: 'button', onclick: async () => { const q = l.filter(x => x.pid); if (await aviso('OK em todos', `Aceitar como estão os ${q.length} avisos de quantidade de folgas de ${nomeMes(mm)}? Os conflitos continuam aparecendo.`, [['OK em todos', true], ['Cancelar', false]])) aceitar(q, true); } }, 'OK em todos') : null), l.slice(0, 60).map(x => h('div', { class: 'sug ' + x.nivel }, h('div', {}, x.txt),
+        h('div', { class: 'linha', style: 'margin-top:6px;gap:6px' }, x.d || x.pid ? h('button', { class: 'btn2 mini', type: 'button', onclick: () => irPara(x, D) }, 'Ver') : null, x.fix ? h('button', { class: 'btn mini', type: 'button', onclick: x.fix.fn }, x.fix.rot) : null, h('button', { class: 'btn2 mini', type: 'button', title: 'Permanecer como está', onclick: () => aceitar([x], true) }, 'OK'))))))
+        : h('p', { class: 'ok', style: 'font-weight:700;color:var(--ok)' }, oks.length ? '✓ Nada para olhar.' : '✓ Nenhum problema nos dois meses.'),
+      oks.length ? h('div', { style: 'margin-top:10px' }, h('button', { class: 'btn2 mini', type: 'button', onclick: () => { verOks = !verOks; telaEscala(); } }, verOks ? 'Esconder confirmados' : `Mostrar confirmados (${oks.length})`),
+        verOks ? oks.map(x => h('div', { class: 'sug feito' }, h('div', {}, '✓ ' + rotDia(x.m, 1).slice(3) + ' · ' + x.txt), h('div', { class: 'linha', style: 'margin-top:6px' }, h('button', { class: 'btn2 mini', type: 'button', onclick: () => aceitar([x], false) }, 'Desfazer OK')))) : null) : null] : null);
   m.replaceChildren(
     h('div', { class: 'barra', style: 'justify-content:space-between' }, h('div', { class: 'barra' }, barraMes(telaEscala), h('button', { class: 'btn2', type: 'button', onclick: irHoje }, 'Hoje'), filtros),
       h('div', { class: 'barra' }, h('button', { class: 'btn2', type: 'button', title: 'Ctrl + Z', onclick: desfazer }, '↶ Desfazer'), imp)),
@@ -552,48 +561,85 @@ function escolhaCoord() {
   } }, l.map(p => h('option', { value: p.id, selected: p.id === coordDaSemana().id }, 'Coordenador: ' + nome2(p.nome))));
   return s;
 }
-const comTel = p => { const n = numeroZap(p.telefone); return nome2(p.nome) + (n ? ' · ' + mostraZap(n) : ''); };
 const periodo = s => +s.a === +s.b ? dm(s.a) : `${dm(s.a)} a ${dm(s.b)}`;
 const soldadores = () => ativos().filter(p => p.funcao === 'soldador').sort((a, b) => CIDADES.indexOf(a.cidade) - CIDADES.indexOf(b.cidade) || String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
 // Dias de um período qualquer, os dois incluídos.
 const diasEntre = (a, b) => { const l = []; for (let x = new Date(a + 'T12:00'); isoLocal(x) <= b; x = somaDias(x, 1)) l.push({ dt: x, m: mesDe(x), d: x.getDate(), s: x.getDay() }); return l; };
 const juntar = (dias, quem) => { const segs = []; dias.forEach((x, i) => { const v = quem(x); if (!v) return; const u = segs[segs.length - 1]; if (u && u.k === v.k && u.i === i - 1) { u.b = x.dt; u.i = i; } else segs.push({ ...v, a: x.dt, b: x.dt, i }); }); return segs; };
-// Uma mensagem só para o cliente: coordenador, soldadores que não estão de folga e, por área, os períodos de cada gasista de plantão.
+// Tudo o que vai para o cliente num período: coordenador e, por área, soldadores que não estão de folga e gasistas de plantão.
+function dadosPlantao(a, b) {
+  const dias = diasEntre(a, b), pri = dias[0], ult = dias[dias.length - 1], sem = d => SEMANA[d.getDay()].slice(0, 3).toLowerCase(), cids = new Map(cidadesPlantao());
+  return {
+    titulo: dias.length === 7 && pri.s === 5 ? `Semana de ${dm(pri.dt)} (sex 16h) a ${dm(somaDias(pri.dt, 7))} (sex 16h)` : dias.length === 1 ? `Dia ${dm(pri.dt)} (${sem(pri.dt)})` : `Período de ${dm(pri.dt)} (${sem(pri.dt)}) a ${dm(ult.dt)} (${sem(ult.dt)})`,
+    coord: juntar(dias, x => { const p = coordDaSemana(sextaDe(x.dt)); return p && { k: p.id, p }; }),
+    areas: AREAS.map(([nome, todas]) => ({
+      nome,
+      sol: soldadores().filter(p => todas.includes(p.cidade)).map(p => ({ p, per: juntar(dias, x => deFolga(E[x.m], p.id, x.d) ? null : { k: 1 }).map(periodo).join(' e ') })).filter(x => x.per),
+      gas: (cids.get(nome) || []).map(cid => ({ cid, segs: juntar(dias, x => { const p = pessoas.get(E[x.m]?.plantao?.[cid]?.[x.d]?.p); return { k: p?.id || '', p }; }) }))
+    })).filter(x => x.sol.length || x.gas.length)
+  };
+}
+const telDe = p => { const n = numeroZap(p?.telefone); return n ? mostraZap(n) : ''; };
 function textoCliente(a, b) {
-  const dias = diasEntre(a, b), pri = dias[0], ult = dias[dias.length - 1], sem = d => SEMANA[d.getDay()].slice(0, 3).toLowerCase(), semanaCheia = dias.length === 7 && pri.s === 5;
-  const partes = ['*ENGEMONT · PLANTÃO*\n' + (semanaCheia ? `Semana de ${dm(pri.dt)} (sex 16h) a ${dm(somaDias(pri.dt, 7))} (sex 16h)` : dias.length === 1 ? `Dia ${dm(pri.dt)} (${sem(pri.dt)})` : `Período de ${dm(pri.dt)} (${sem(pri.dt)}) a ${dm(ult.dt)} (${sem(ult.dt)})`)];
-  const co = juntar(dias, x => { const p = coordDaSemana(sextaDe(x.dt)); return p && { k: p.id, p }; });
-  if (co.length) partes.push('*COORDENADOR DE PLANTÃO*\n' + co.map(s => (co.length > 1 ? periodo(s) + ' · ' : '') + comTel(s.p)).join('\n'));
-  const sol = soldadores().map(p => {
-    const segs = juntar(dias, x => deFolga(E[x.m], p.id, x.d) ? null : { k: 1 }), n = numeroZap(p.telefone);
-    return segs.length ? `${segs.map(periodo).join(' e ')} · ${nome2(p.nome)}${p.cidade ? ` (${cap(p.cidade)})` : ''}${n ? ' · ' + mostraZap(n) : ''}` : '';
-  }).filter(Boolean);
-  if (sol.length) partes.push('*SOLDADORES*\n' + sol.join('\n'));
-  for (const [an, cids] of cidadesPlantao()) {
-    partes.push(`*GASISTAS · ${an.toUpperCase()}*`);
-    for (const cid of cids) partes.push(`*${cid}*\n` + juntar(dias, x => { const pl = E[x.m]?.plantao?.[cid]?.[x.d], p = pessoas.get(pl?.p); return { k: p ? `${p.id}|${pl.c ? 1 : 0}` : '', p, c: pl?.c }; }).map(s => `${periodo(s)} · ${s.p ? nome2(s.p.nome) + (s.c ? ' (cobertura)' : '') + (numeroZap(s.p.telefone) ? ' · ' + mostraZap(numeroZap(s.p.telefone)) : '') : 'sem plantonista'}`).join('\n'));
+  const x = dadosPlantao(a, b), com = (...l) => l.filter(Boolean).join(' · '), partes = ['*ENGEMONT · PLANTÃO*\n' + x.titulo];
+  if (x.coord.length) partes.push('*COORDENADOR DE PLANTÃO*\n' + x.coord.map(s => com(x.coord.length > 1 && periodo(s), nome2(s.p.nome), telDe(s.p))).join('\n'));
+  for (const ar of x.areas) {
+    partes.push(`*${ar.nome.toUpperCase()}*`);
+    if (ar.sol.length) partes.push('*SOLDADORES*\n' + ar.sol.map(s => com(s.per, `${nome2(s.p.nome)} (${cap(s.p.cidade)})`, telDe(s.p))).join('\n'));
+    for (const c of ar.gas) partes.push(`*${c.cid}*\n` + c.segs.map(s => com(periodo(s), s.p ? nome2(s.p.nome) : 'sem plantonista', telDe(s.p))).join('\n'));
   }
   return partes.join('\n\n');
 }
+let logoEng = null;
+const carregarLogo = async () => { if (!logoEng) { const i = new Image(); i.src = C.LOGO; await i.decode(); logoEng = i; } return logoEng; };
+// Desenha o plantão. A escala 1,5 deixa a imagem com 1620 de largura, perto do que o WhatsApp aceita sem reduzir muito.
+async function imagemPlantao(a, b) {
+  const x = dadosPlantao(a, b), logo = await carregarLogo(), W = 1080, M = 24, LH = 46, K = 1.5, X = [M + 14, 300, 610, 868], c = document.createElement('canvas'), g = c.getContext('2d');
+  const altCo = x.coord.length ? 26 + x.coord.length * 40 : 0, altAr = ar => 50 + (ar.sol.length ? 34 + ar.sol.length * LH : 0) + (ar.gas.length ? 34 + ar.gas.reduce((n, q) => n + q.segs.length, 0) * LH : 0);
+  const H = 160 + (altCo ? altCo + 16 : 0) + x.areas.reduce((n, ar) => n + altAr(ar) + 18, 0) + 6; c.width = W * K; c.height = H * K; g.scale(K, K); g.textBaseline = 'middle';
+  const caixa = (px, py, w, h2, cor) => { g.fillStyle = cor; g.fillRect(px, py, w, h2); };
+  // Se o texto não couber na coluna, a letra diminui em vez de cortar o nome.
+  const t = (s, px, py, tam, cor, peso, larg) => { let k = tam; do { g.font = `${peso || 400} ${k}px Arial, sans-serif`; } while (larg && g.measureText(s).width > larg && --k > 13); g.fillStyle = cor; g.fillText(s, px, py); };
+  caixa(0, 0, W, H, '#FFFFFF'); C.desenharMarca(g, M, 24, 34); g.drawImage(logo, W - M - 210, 32, 210, 210 * logo.height / logo.width); caixa(0, 78, W, 5, '#B91C1C');
+  caixa(0, 83, W, 60, '#1F2937'); t('PLANTÃO', M, 114, 28, '#FFFFFF', 800); g.textAlign = 'right'; t(x.titulo, W - M, 114, 25, '#FFFFFF', 700, 800); g.textAlign = 'left';
+  let y = 159;
+  if (altCo) {
+    caixa(M, y, W - 2 * M, altCo, '#F3F4F6'); caixa(M, y, 8, altCo, '#B91C1C'); t('COORDENADOR DE PLANTÃO', M + 24, y + altCo / 2, 20, '#B91C1C', 800);
+    x.coord.forEach((s, i) => { const cy = y + 13 + i * 40 + 20; if (x.coord.length > 1) t(periodo(s), 345, cy, 22, '#374151', 400, 200); t(nome2(s.p.nome), x.coord.length > 1 ? 560 : 400, cy, 28, '#111827', 800, 290); t(telDe(s.p), X[3], cy, 23, '#111827', 700, W - M - X[3] - 8); }); y += altCo + 16;
+  }
+  for (const ar of x.areas) {
+    const tom = TOM[ar.nome === 'Área 2' ? 'a2' : 'a1'], ini = y, alt = altAr(ar);
+    caixa(M, y, W - 2 * M, 50, tom[3]); t(ar.nome.toUpperCase(), X[0], y + 26, 27, tom[1], 800); y += 50;
+    const cab = (r, q, cor) => { caixa(M, y, W - 2 * M, 34, cor); [r, 'PERÍODO', q, 'TELEFONE'].forEach((s, i) => t(s, X[i], y + 18, 16, '#374151', 800)); y += 34; };
+    const linha = (l, cid, seg, cor, novo) => { caixa(M, y, W - 2 * M, LH, cor); if (novo) caixa(M, y, W - 2 * M, 1.5, '#9CA3AF'); t(cid, X[0], y + LH / 2 + 1, 23, '#111827', 800, X[1] - X[0] - 14); t(seg, X[1], y + LH / 2 + 1, 23, '#374151', 400, X[2] - X[1] - 14); t(l ? nome2(l.nome) : 'Sem plantonista', X[2], y + LH / 2 + 1, 24, l ? '#111827' : '#B91C1C', 700, X[3] - X[2] - 14); t(telDe(l) || (l ? '-' : ''), X[3], y + LH / 2 + 1, 23, '#111827', 400, W - M - X[3] - 8); y += LH; };
+    if (ar.sol.length) { cab('SOLDADORES', 'NOME', TOM.so[0]); ar.sol.forEach(s => linha(s.p, cap(s.p.cidade), s.per, TOM.so[2], true)); }
+    if (ar.gas.length) { cab('GASISTAS', 'NOME', tom[0]); ar.gas.forEach(q => q.segs.forEach((s, i) => linha(s.p, i ? '' : cap(q.cid), periodo(s), tom[2], !i))); }
+    g.strokeStyle = tom[3]; g.lineWidth = 2; g.strokeRect(M + 1, ini + 1, W - 2 * M - 2, alt - 2); y += 18;
+  }
+  return c;
+}
 function mensagemCliente() {
-  const ini = isoLocal(semana), fim = isoLocal(somaDias(semana, 6)), txt = h('textarea', { 'aria-label': 'Mensagem do plantão' }), avisos = h('div', {}), pe = h('div', { class: 'pes2' }); let vez = 0;
+  const ini = isoLocal(semana), fim = isoLocal(somaDias(semana, 6)), txt = h('img', { alt: 'Plantão do período escolhido', hidden: true }), avisos = h('div', {}), pe = h('div', { class: 'pes2' }); let vez = 0, tela = null, mensagem = '';
   const de = campo('De', { type: 'date', value: ini, onchange: () => { if (de.i.value && ate.i.value && de.i.value > ate.i.value) ate.i.value = isoLocal(somaDias(new Date(de.i.value + 'T12:00'), 6)); montar(); } }), ate = campo('Até', { type: 'date', value: fim, onchange: () => montar() });
   const faixa = t => h('p', { class: 'aviso-faixa' }, t);
   async function montar() {
     const a = de.i.value, b = ate.i.value, minha = ++vez, erro = !a || !b ? 'Preencha as duas datas.' : a > b ? 'A data "Até" está antes da data "De".' : diasEntre(a, b).length > 31 ? 'Escolha no máximo 31 dias.' : '';
     const travar = v => pe.querySelectorAll('.envia').forEach(x => { x.disabled = v; });
-    if (erro) { txt.value = ''; travar(true); return avisos.replaceChildren(faixa(erro)); }
+    if (erro) { txt.hidden = true; travar(true); return avisos.replaceChildren(faixa(erro)); }
     const dias = diasEntre(a, b), ms = [...new Set(dias.map(x => x.m))]; ms.forEach(ouvir);
-    if (ms.some(m => !E[m])) { txt.value = ''; travar(true); avisos.replaceChildren(faixa('Carregando a escala do período...')); for (let i = 0; i < 60 && ms.some(m => !E[m]); i++) await new Promise(ok => setTimeout(ok, 150)); if (minha !== vez) return; if (ms.some(m => !E[m])) return avisos.replaceChildren(faixa('Não foi possível carregar a escala do período. Confira a internet e escolha a data de novo.')); }
-    txt.value = textoCliente(a, b); txt.scrollTop = 0; travar(false);
-    const cids = cidadesPlantao().flatMap(([, c]) => c), falta = juntar(dias, x => cids.some(c => !pessoas.has(E[x.m]?.plantao?.[c]?.[x.d]?.p)) ? { k: 1 } : null), co = coordenadores().length;
+    if (ms.some(m => !E[m])) { txt.hidden = true; travar(true); avisos.replaceChildren(faixa('Carregando a escala do período...')); for (let i = 0; i < 60 && ms.some(m => !E[m]); i++) await new Promise(ok => setTimeout(ok, 150)); if (minha !== vez) return; if (ms.some(m => !E[m])) return avisos.replaceChildren(faixa('Não foi possível carregar a escala do período. Confira a internet e escolha a data de novo.')); }
+    const nova = await imagemPlantao(a, b); if (minha !== vez) return; tela = nova; mensagem = textoCliente(a, b); txt.src = tela.toDataURL('image/png'); txt.hidden = false; travar(false);
+    const cids = cidadesPlantao().flatMap(([, c]) => c), falta = juntar(dias, x => cids.some(c => !pessoas.has(E[x.m]?.plantao?.[c]?.[x.d]?.p)) ? { k: 1 } : null), co = coordenadores().length, semArea = soldadores().filter(p => !AREAS.some(([, l]) => l.includes(p.cidade)));
     const usados = new Set(dias.flatMap(x => cids.map(c => E[x.m]?.plantao?.[c]?.[x.d]?.p))), semTel = [...new Set([...dias.map(x => coordDaSemana(sextaDe(x.dt))), ...soldadores().filter(p => dias.some(x => !deFolga(E[x.m], p.id, x.d))), ...[...usados].map(i => pessoas.get(i))])].filter(p => p && !numeroZap(p.telefone));
     avisos.replaceChildren(...[falta.length && faixa(`Falta gasista de plantão em alguma cidade: ${falta.map(periodo).join(', ')}. Para montar, abra essa semana na tela Plantão e clique em "Gerar automático".`),
       !co && faixa('Nenhum coordenador cadastrado. Em "Pessoas", coloque a função Coordenador para o nome sair no topo da mensagem.'),
+      semArea.length && faixa(`Soldador sem cidade não aparece na imagem: ${semArea.map(p => nome2(p.nome)).join(', ')}. Complete em "Pessoas".`),
       semTel.length && faixa(`Sem telefone cadastrado: ${semTel.map(p => nome2(p.nome)).join(', ')}.`)].filter(Boolean));
   }
-  pe.append(h('button', { class: 'btn envia', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(txt.value); } catch { txt.select(); document.execCommand('copy'); } toast('Mensagem copiada.'); } }, 'Copiar'),
-    h('button', { class: 'btn2 envia', type: 'button', onclick: () => window.open(`https://wa.me/?text=${encodeURIComponent(txt.value)}`, '_blank', 'noopener') }, 'Abrir WhatsApp'), h('button', { class: 'btn2 fim', type: 'button', onclick: () => d.close() }, 'Fechar'));
+  const emBlob = () => new Promise(ok => tela.toBlob(ok, 'image/png'));
+  pe.append(h('button', { class: 'btn envia', type: 'button', onclick: async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': emBlob() })]); toast('Imagem copiada. Cole no WhatsApp com Ctrl + V.'); } catch (e) { console.error(e); aviso('Não foi possível copiar', 'Este navegador não deixou copiar a imagem. Use "Baixar imagem" e anexe no WhatsApp.'); } } }, 'Copiar imagem'),
+    h('button', { class: 'btn2 envia', type: 'button', onclick: async () => { const u = URL.createObjectURL(await emBlob()); h('a', { href: u, download: `Plantao_${de.i.value}_a_${ate.i.value}.png` }).click(); setTimeout(() => URL.revokeObjectURL(u), 5000); } }, 'Baixar imagem'),
+    h('button', { class: 'btn2 envia', type: 'button', onclick: async () => { try { await navigator.clipboard.writeText(mensagem); toast('Texto copiado.'); } catch { aviso('Não foi possível copiar', 'O navegador não deixou copiar o texto.'); } } }, 'Copiar texto'), h('button', { class: 'btn2 fim', type: 'button', onclick: () => d.close() }, 'Fechar'));
   const d = janela('Enviar plantão', 'travada', h('div', { class: 'mio' }, h('div', { class: 'linha perio' }, de.el, ate.el, h('button', { class: 'btn2', type: 'button', title: 'Voltar para a semana que está na tela', onclick: () => { de.i.value = ini; ate.i.value = fim; montar(); } }, `Semana ${dm(semana)} a ${dm(somaDias(semana, 6))}`)), avisos, txt), pe);
   montar();
 }
