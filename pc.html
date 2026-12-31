@@ -4,7 +4,7 @@
 <meta charset="UTF-8"><meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TeamTrack PRO</title>
-<link rel="icon" href="icone-192.png?v=11"><link rel="stylesheet" href="base.css?v=11">
+<link rel="icon" href="icone-192.png?v=12"><link rel="stylesheet" href="base.css?v=12">
 <style>
 header{padding:9px 16px;gap:6px;flex-wrap:wrap}header .marca{flex:none;margin-right:auto}.marca svg{height:18px}
 header .btn,header .btn2{padding:6px 10px;font-size:13px;border-radius:10px}header .ativo{background:var(--texto);color:#fff;border-color:var(--texto)}
@@ -80,12 +80,18 @@ dialog.travada[open]{display:flex;flex-direction:column;padding:0;overflow:hidde
 .esc button{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 9px;border-radius:9px;font-weight:700}.esc button:hover,.esc button:focus-visible{background:var(--fundo)}.esc button i{width:20px;height:12px;border-radius:4px;flex:none}.esc button.at{background:var(--fundo)}.esc button.at::after{content:'✓';margin-left:auto}
 .esc .seg{margin-bottom:4px}.esc .seg button{padding:6px 4px;justify-content:center;font-size:12px}.esc .seg button.on{background:var(--texto)}.esc hr{width:100%;border:0;border-top:1px solid var(--linha);margin:3px 0}.esc .ap{color:var(--alerta)}
 .tfant.livre{border-color:#1F2937!important;background:#1F293722}
+/* Sobreaviso: a semana e todas as cidades cabem na tela; a altura das linhas divide o espaço que sobra */
+.wkgrid{grid-template-columns:minmax(0,1fr) 196px}.wkcx{display:flex;flex-direction:column;padding:0 8px 8px}.wk{flex:1 1 auto;min-height:0;min-width:740px;grid-template-columns:126px repeat(7,minmax(0,1fr));gap:4px;align-content:start}
+.wktopo{padding:8px 0 2px;box-shadow:none}.wkh{min-height:36px;padding:2px 4px;border-radius:8px;line-height:1.15}.wkh small{font-size:10.5px}.wka{margin-top:0;padding:2px 10px;font-size:11.5px;line-height:17px;border-radius:6px}
+.wkc{padding:0 8px;justify-content:center;line-height:1.2;border-radius:8px;min-width:0;overflow:hidden;font-size:12.5px;white-space:nowrap}.wkc small{font-size:10.5px}
+.wkd{padding:3px;min-height:0;min-width:0;display:grid;border-radius:8px}.wkd.ruim{padding:2px}.wkcard,.wkvazio{min-width:0;padding:0 5px;border-radius:6px;display:flex;align-items:center;font-size:12.5px}.wkcard span,.wkvazio span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;width:100%}.wkcard.fora{background:#FEE2E2;border-color:#FCA5A5;color:var(--alerta)}
+.wkd.nao{opacity:.35;cursor:not-allowed}.wkleg{margin-top:6px;flex:none}.wkside{padding:10px}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 </head>
 <body><div id="app"><div class="centro">Carregando...</div></div>
 <script type="module">
-import * as C from './comum.js?v=11';
+import * as C from './comum.js?v=12';
 const { $, h, aviso, toast, br, isoLocal, dois, chave, semAcento, MESES, SEMANA, diasNoMes, diaSemana, nomeMes, mesDe, somaMes, curto, primeiro, hora, CIDADES, MODO_PADRAO, FUNCOES, ORDEM_FUNCAO, CODIGOS, fora, msgErro, marca, rodape, comecar, sair, botoesImagem, criarLogin, esperar } = C;
 const XLSX_URL = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', LEAF_URL = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
 const script = (url, ok) => ok() ? Promise.resolve() : new Promise((res, no) => document.head.append(h('script', { src: url, onload: res, onerror: () => no({ code: 'unavailable' }) })));
@@ -638,6 +644,11 @@ const dm = d => `${dois(d.getDate())}/${dois(d.getMonth() + 1)}`;
 const diasSemana = () => Array.from({ length: 7 }, (_, i) => { const x = somaDias(semana, i); return { dt: x, m: mesDe(x), d: x.getDate(), s: x.getDay() }; });
 const cidadesPlantao = () => AREAS.map(([an, cids]) => [an, cids.filter(c => tecnicosDe(c).length)]).filter(([, l]) => l.length);
 const gasDaArea = cids => ordenar(ativos().filter(p => GAS.includes(p.funcao) && (cids.includes(p.cidade) || (p.funcao === 'folguista' && (p.cobre || []).some(c => cids.includes(c))))));
+// Por que a pessoa não pode ser a prioridade nesse dia: folga, férias ou afastamento. Vazio quando pode. Quem foi chamado para trabalhar na folga pode.
+const motivoFora = (pid, x) => deFolga(E[x.m], pid, x.d) ? { F: 'de folga', FC: 'de folga', FE: 'de férias', AF: 'afastamento' }[codigo(E[x.m], pid, x.d)] : '';
+// Se o nome não couber no quadro, a letra diminui um pouco antes de cortar.
+function ajustarNomes() { document.querySelectorAll('.wk .wkcard span,.wk .wkvazio span').forEach(s => { s.style.fontSize = ''; for (let k = 12; k >= 10 && s.scrollWidth > s.clientWidth; k -= .5) s.style.fontSize = k + 'px'; }); }
+addEventListener('resize', ajustarNomes);
 function porPlantao(cid, m, d, pid) {
   const e = E[m]; if (!e) return; const x = e.plantao?.[cid]?.[d] || {}, t = x.t || pid;
   (e.plantao[cid] ||= {})[d] = { p: pid, t, c: !!pid && pid !== t };
@@ -658,31 +669,34 @@ function telaPlantao() {
   }) }, 'Gerar automático');
   const nav = n => { semana = somaDias(semana, 7 * n); telaPlantao(); };
   let semProb = 0;
-  const grade = h('div', { class: 'wk' }, h('div', { class: 'wktopo' }, h('div', { class: 'wkh cid' }, 'Cidade'), dias.map((x, i) => h('div', { class: 'wkh' + (x.s === 0 || x.s === 6 ? ' fds' : '') }, `${SEMANA[x.s].slice(0, 3)} ${dm(x.dt)}`, i === 0 && h('small', {}, 'troca 16h')))));
+  const linhasGrade = ['auto', ...cidadesPlantao().flatMap(([, l]) => ['auto', ...l.map(() => 'minmax(30px,56px)')])].join(' ');
+  const grade = h('div', { class: 'wk', style: `grid-template-rows:${linhasGrade}` }, h('div', { class: 'wktopo' }, h('div', { class: 'wkh cid' }, 'Cidade'), dias.map((x, i) => h('div', { class: 'wkh' + (x.s === 0 || x.s === 6 ? ' fds' : '') }, `${SEMANA[x.s].slice(0, 3)} ${dm(x.dt)}`, i === 0 && h('small', {}, 'troca 16h')))));
   for (const [an, cids] of cidadesPlantao()) {
     grade.append(h('div', { class: 'wka' }, an));
     for (const cid of cids) {
       const conf = cidadeCfg(cid);
-      grade.append(h('div', { class: 'wkc' }, h('b', {}, cap(cid)), h('small', {}, conf.modo === 'fixo' ? 'fixo + folguista' : 'revezamento')));
+      grade.append(h('div', { class: 'wkc', title: cap(cid) }, h('b', {}, cap(cid).replace('Presidente', 'Pres.')), h('small', {}, conf.modo === 'fixo' ? 'fixo + folguista' : 'revezamento')));
       for (const x of dias) {
-        const e = E[x.m], pl = e.plantao?.[cid]?.[x.d], p = pessoas.get(pl?.p), folgando = p && deFolga(e, p.id, x.d);
+        const e = E[x.m], pl = e.plantao?.[cid]?.[x.d], p = pessoas.get(pl?.p), folgando = p && motivoFora(p.id, x);
         const ruim = !p || folgando; if (ruim) semProb++;
-        const cel = h('div', { class: 'wkd' + (ruim ? ' ruim' : '') + (x.s === 0 || x.s === 6 ? ' fds' : ''), title: 'Clique para escolher · arraste um nome para cá',
+        const cel = h('div', { class: 'wkd' + (ruim ? ' ruim' : '') + (x.s === 0 || x.s === 6 ? ' fds' : ''), title: 'Clique para escolher · arraste um nome para cá', 'data-m': x.m, 'data-d': x.d,
           onclick: () => escolherDia(cid, x) },
-          p ? h('div', { class: 'wkcard' + (pl.c ? ' cob' : ''), draggable: 'true', 'data-pid': p.id, title: `${p.nome}${pl.c ? ' · cobrindo ' + nome2(pessoas.get(pl.t)?.nome) : ''}\nArraste para outro dia ou cidade` }, h('span', {}, nome2(p.nome))) : h('div', { class: 'wkvazio' }, 'Sem prioridade'),
-          folgando ? h('div', { class: 'wkerro' }, `⚠ ${primeiro(p.nome)} está de folga`) : null);
-        cel.addEventListener('dragover', ev => { ev.preventDefault(); cel.classList.add('alvo'); });
+          p ? h('div', { class: 'wkcard' + (folgando ? ' fora' : pl.c ? ' cob' : ''), draggable: 'true', 'data-pid': p.id, title: `${p.nome}${folgando ? ` · ${folgando} neste dia: escolha outra pessoa` : ''}${pl.c ? ' · cobrindo ' + nome2(pessoas.get(pl.t)?.nome) : ''}\nArraste para outro dia ou cidade` }, h('span', {}, folgando ? `⚠ ${primeiro(p.nome)} ${folgando}` : nome2(p.nome))) : h('div', { class: 'wkvazio' }, h('span', {}, 'Sem prioridade')));
+        cel.addEventListener('dragover', ev => { if (cel.classList.contains('nao')) return; ev.preventDefault(); cel.classList.add('alvo'); });
         cel.addEventListener('dragleave', () => cel.classList.remove('alvo'));
-        cel.addEventListener('drop', ev => { ev.preventDefault(); cel.classList.remove('alvo'); const pid = ev.dataTransfer.getData('text/plain'); if (pid && pessoas.has(pid)) { porPlantao(cid, x.m, x.d, pid); telaPlantao(); } });
+        cel.addEventListener('drop', ev => { ev.preventDefault(); cel.classList.remove('alvo'); const pid = ev.dataTransfer.getData('text/plain'); if (pid && pessoas.has(pid)) { const f = motivoFora(pid, x); if (f) return toast(`${nome2(pessoas.get(pid).nome)}: ${f} em ${dm(x.dt)}.`); porPlantao(cid, x.m, x.d, pid); telaPlantao(); } });
         grade.append(cel);
       }
     }
   }
-  grade.addEventListener('dragstart', ev => { const c = ev.target.closest('[data-pid]'); if (c) ev.dataTransfer.setData('text/plain', c.dataset.pid); });
-  const lateral = h('aside', { class: 'wkside' }, h('b', {}, 'Gasistas'), h('p', { class: 'dica', style: 'margin:2px 0 8px;font-size:12px' }, 'Arraste um nome para o dia e a cidade. Clique no dia para escolher e repetir até quinta.'),
-    cidadesPlantao().map(([an, cids]) => h('div', {}, h('div', { class: 'amesh' }, an), h('div', { class: 'chips' }, gasDaArea(cids).map(p => h('span', { class: 'wkpess', draggable: 'true', 'data-pid': p.id, title: p.nome }, nome2(p.nome)))))),
-    h('p', { class: 'dica', style: 'margin-top:12px;font-size:12px' }, 'Quem não está de folga está de sobreaviso. Este quadro mostra o gasista que é a prioridade do chamado em cada cidade.'));
-  lateral.addEventListener('dragstart', ev => { const c = ev.target.closest('[data-pid]'); if (c) ev.dataTransfer.setData('text/plain', c.dataset.pid); });
+  // Enquanto arrasta, os dias em que a pessoa está fora ficam apagados e não aceitam o nome.
+  const pegar = ev => { const c = ev.target.closest('[data-pid]'); if (!c) return; ev.dataTransfer.setData('text/plain', c.dataset.pid); setTimeout(() => grade.querySelectorAll('.wkd').forEach(q => q.classList.toggle('nao', !!motivoFora(c.dataset.pid, { m: q.dataset.m, d: Number(q.dataset.d) })))); }, largar = () => grade.querySelectorAll('.nao').forEach(q => q.classList.remove('nao'));
+  grade.addEventListener('dragstart', pegar); grade.addEventListener('dragend', largar);
+  // Só entra na lista quem pode em pelo menos um dia da semana mostrada.
+  const livres = cids => { const l = gasDaArea(cids).map(p => [p, dias.filter(x => motivoFora(p.id, x))]).filter(([, f]) => f.length < 7); return l.length ? l.map(([p, f]) => h('span', { class: 'wkpess', draggable: 'true', 'data-pid': p.id, title: p.nome + (f.length ? `\nNão pode em: ${f.map(x => dm(x.dt)).join(', ')}` : '') }, nome2(p.nome))) : h('small', { style: 'color:var(--medio)' }, 'Ninguém disponível'); };
+  const lateral = h('aside', { class: 'wkside' }, h('b', {}, 'Gasistas'),
+    cidadesPlantao().map(([an, cids]) => h('div', {}, h('div', { class: 'amesh' }, an), h('div', { class: 'chips' }, livres(cids)))));
+  lateral.addEventListener('dragstart', pegar); lateral.addEventListener('dragend', largar);
   const rolou = $('#wkCx')?.scrollTop || 0;
   m.replaceChildren(
     h('div', { class: 'barra', style: 'justify-content:space-between' },
@@ -690,17 +704,19 @@ function telaPlantao() {
         h('button', { class: 'btn2', type: 'button', onclick: () => { semana = sextaDe(new Date()); telaPlantao(); } }, 'Esta semana'), h('small', { id: 'st', style: 'color:var(--medio)' }), semProb ? h('span', { class: 'aviso-faixa', style: 'padding:4px 10px' }, `${semProb} ${semProb === 1 ? 'dia com problema' : 'dias com problema'}`) : h('span', { style: 'color:var(--medio);font-weight:700' }, '✓ Semana completa')),
       h('div', { class: 'barra' }, escolhaCoord(), ger, h('button', { class: 'btn2', type: 'button', onclick: ajustesPlantao }, 'Ajustes'), h('button', { class: 'btn', type: 'button', onclick: mensagemCliente }, 'Enviar sobreaviso'))),
     cidadesPlantao().length ? h('div', { class: 'wkgrid' }, h('div', { class: 'caixa wkcx', id: 'wkCx' }, grade, h('div', { class: 'wkleg' }, h('span', {}, h('i', {}), 'Prioridade da semana'), h('span', {}, h('i', { class: 'cob' }), 'No lugar de outro'))), lateral) : h('div', { class: 'caixa', style: 'padding:20px' }, h('p', { class: 'dica' }, 'Cadastre os técnicos em "Pessoas", com a função e a cidade, para montar o sobreaviso.')));
-  if ($('#wkCx')) $('#wkCx').scrollTop = rolou;
+  if ($('#wkCx')) { $('#wkCx').scrollTop = rolou; ajustarNomes(); }
 }
 function escolherDia(cid, x) {
   const e = E[x.m], pl = e.plantao?.[cid]?.[x.d] || {}, [, cids] = AREAS.find(([, l]) => l.includes(cid)) || [0, [cid]];
   const ops = [...new Map([...tecnicosDe(cid), ...folguistaDe(cid), ...gasDaArea(cids), ...ativos().filter(p => GAS.includes(p.funcao))].map(p => [p.id, p])).values()];
-  const sel = h('select', { 'aria-label': 'Quem é a prioridade do chamado' }, h('option', { value: '' }, 'Ninguém'), ops.map(p => h('option', { value: p.id, selected: p.id === pl.p }, `${p.nome}${deFolga(e, p.id, x.d) ? ' (de folga)' : ''}`)));
+  const sel = h('select', { 'aria-label': 'Quem é a prioridade do chamado' }, h('option', { value: '' }, 'Ninguém'), ops.filter(p => p.id === pl.p || !motivoFora(p.id, x)).map(p => { const f = motivoFora(p.id, x); return h('option', { value: p.id, selected: p.id === pl.p, disabled: !!f }, `${p.nome}${f ? ` (${f})` : ''}`); }));
   const resto = diasSemana().filter(y => y.dt >= x.dt), ate = h('input', { type: 'checkbox' });
   const dl = janela(`Prioridade em ${cap(cid)} · ${SEMANA[x.s].toLowerCase()} ${dm(x.dt)}`, '', h('label', {}, 'Quem é a prioridade do chamado', sel),
     resto.length > 1 ? h('label', { style: 'display:flex;gap:8px;align-items:center;margin-top:10px' }, ate, `Repetir até quinta ${dm(resto[resto.length - 1].dt)}`) : null,
     h('div', { class: 'linha', style: 'margin-top:14px' },
-      h('button', { class: 'btn', type: 'button', onclick: () => { for (const y of ate.checked ? resto : [x]) porPlantao(cid, y.m, y.d, sel.value); dl.close(); telaPlantao(); } }, 'Salvar'), btnFechar({ close: () => dl.close() })));
+      h('button', { class: 'btn', type: 'button', onclick: () => {
+        const pulou = []; for (const y of ate.checked ? resto : [x]) if (sel.value && motivoFora(sel.value, y)) pulou.push(y); else porPlantao(cid, y.m, y.d, sel.value);
+        dl.close(); telaPlantao(); if (pulou.length) toast(`${nome2(pessoas.get(sel.value).nome)} não entrou em ${pulou.map(y => dm(y.dt)).join(', ')}: ${[...new Set(pulou.map(y => motivoFora(sel.value, y)))].join(' e ')}.`); } }, 'Salvar'), btnFechar({ close: () => dl.close() })));
 }
 // Coordenador de plantão: com um só cadastrado, é sempre ele. Com mais de um, vale o escolhido na semana.
 const coordenadores = () => ativos().filter(p => p.funcao === 'coordenador').sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
