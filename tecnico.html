@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#B91C1C">
 <title>TeamTrack PRO</title>
-<link rel="manifest" href="manifest-tecnico.webmanifest?v=9"><link rel="icon" href="icone-192.png?v=9"><link rel="apple-touch-icon" href="icone-192.png?v=9">
-<link rel="stylesheet" href="base.css?v=9">
+<link rel="manifest" href="manifest-tecnico.webmanifest?v=11"><link rel="icon" href="icone-192.png?v=11"><link rel="apple-touch-icon" href="icone-192.png?v=11">
+<link rel="stylesheet" href="base.css?v=11">
 <style>
 header{padding:10px 14px;gap:10px}.marca svg{height:15px}header .eng{height:10px}
 main{padding:14px;max-width:560px;width:100%;margin:0 auto;display:grid;gap:12px}
@@ -15,16 +15,16 @@ main{padding:14px;max-width:560px;width:100%;margin:0 auto;display:grid;gap:12px
 .verde{background:#16A34A}.azul{background:#2563EB}.amarelo{background:#B45309}.cinza{background:#4B5563}
 .btnf{display:block;width:100%;background:var(--primaria);color:#fff;border-radius:999px;padding:15px;font-weight:800;font-size:16px;margin-top:12px;text-align:center}
 .cod{font-size:26px!important;letter-spacing:5px;text-transform:uppercase;text-align:center;font-weight:800}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.cal b{font-size:11px;color:var(--medio);text-align:center}.cal span{border-radius:8px;min-height:40px;font-size:13px;font-weight:700;padding:4px;background:var(--campo);position:relative}.cal span i{display:block;font-style:normal;font-size:9px;font-weight:700;margin-top:2px}.cal span.pl{box-shadow:inset 0 0 0 2px var(--primaria)}.cal span.hoje{outline:2px solid var(--texto)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:8px}.cal b{font-size:11px;color:var(--medio);text-align:center}.cal span{border-radius:8px;min-height:40px;font-size:13px;font-weight:700;padding:4px;background:var(--campo);position:relative}.cal span i{display:block;font-style:normal;font-size:9px;font-weight:700;margin-top:2px}.cal span.pl{box-shadow:inset 0 0 0 2px var(--primaria)}.cal span.hoje{outline:2px solid var(--texto)}
 .lin{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--linha);font-size:14px}.lin:last-child{border-bottom:0}
 .plt{background:#FEF2F2;border:2px solid var(--primaria);border-radius:14px;padding:12px 14px}.plt h2{margin:0 0 6px;font-size:17px;color:var(--primaria)}.plt .agora{background:var(--primaria);color:#fff;border-radius:10px;padding:8px 10px;font-weight:800;margin-bottom:8px}
 .leg{font-size:12px;color:var(--medio);line-height:1.5;margin-top:6px}
-.hojep{border-radius:14px;padding:18px 14px;color:#fff;font-weight:800;font-size:20px;text-align:center}.hojep small{display:block;font-weight:600;font-size:14px;margin-top:4px}.hojep.sim{background:#15803D}.hojep.nao{background:#B91C1C}.locl{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--medio);margin:0}.locl i{width:8px;height:8px;border-radius:50%;background:#9CA3AF}.locl.on i{background:#16A34A}
+.hojep{border-radius:14px;padding:18px 14px;color:#fff;font-weight:800;font-size:20px;text-align:center}.hojep small{display:block;font-weight:600;font-size:14px;margin-top:4px}.hojep.sim{background:#15803D}.hojep.nao{background:#374151}.hojep.folga{background:#2563EB}.locl{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--medio);margin:0}.locl i{width:8px;height:8px;border-radius:50%;background:#9CA3AF}.locl.on i{background:#16A34A}
 </style>
 </head>
 <body><div id="app"><div class="centro">Carregando...</div></div>
 <script type="module">
-import * as C from './comum.js?v=9';
+import * as C from './comum.js?v=11';
 const { $, h, aviso, toast, br, isoLocal, dois, nomeMes, mesDe, diasNoMes, diaSemana, SEMANA, CODIGOS, fora, msgErro, marca, rodape } = C;
 const INTERVALO = 5 * 60000;
 // Dentro do aplicativo Android, quem mede e envia é o próprio aplicativo. A página só mostra.
@@ -93,16 +93,17 @@ function desenhar() {
   const loc = h('p', { class: 'locl' + (!folga && horario && ativa ? ' on' : '') }, h('i', {}), folga ? 'Localização desligada hoje' : !horario ? 'Localização desligada fora do horário' : ativa ? 'Localização ativa' : falha ? 'Localização desligada' : 'Procurando o sinal do GPS');
   const m = mesDe(), n = diasNoMes(m), prim = diaSemana(m, 1), hoje = new Date().getDate(), ag = agenda && agenda.mes === m ? agenda : { dias: {}, plantao: {} };
   const cal = h('div', { class: 'cal' }, SEMANA.map(s => h('b', {}, s[0])), Array.from({ length: prim }, () => h('div', {})), Array.from({ length: n }, (_, i) => { const d = i + 1, c = ag.dias?.[d], pl = ag.plantao?.[d];
-    return h('span', { class: (pl ? 'pl ' : '') + (d === hoje ? 'hoje' : ''), style: c ? `background:${CODIGOS[c].cor};color:${CODIGOS[c].txt}` : '' }, String(d), c ? h('i', {}, CODIGOS[c].nome.replace('Folga concedida', 'Concedida')) : pl ? h('i', { style: 'color:var(--primaria)' }, 'Plantão') : null); }));
+    return h('span', { class: (pl ? 'pl ' : '') + (d === hoje ? 'hoje' : ''), style: c ? `background:${CODIGOS[c].cor};color:${CODIGOS[c].txt}` : '' }, String(d), c ? h('i', {}, CODIGOS[c].nome.replace('Folga concedida', 'Concedida')) : pl ? h('i', { style: 'color:var(--primaria)' }, 'Prior.') : null); }));
   const faixa = l => { const r = []; for (const d of l) { const u = r[r.length - 1]; if (u && d === u[1] + 1) u[1] = d; else r.push([d, d]); } return r.map(([a, b]) => a === b ? `${a}` : `${a} a ${b}`).join(', '); };
   const dias = k => Object.keys(ag.dias || {}).filter(d => ag.dias[d] === k).map(Number).sort((a, b) => a - b), pls = Object.keys(ag.plantao || {}).map(Number).sort((a, b) => a - b);
   const pl = plantaoAgora(), lugar = v => String(v).replace(/^cobre /, '').toLowerCase().replace(/(^|\s)(\S)/g, (x, a, b) => a + b.toUpperCase());
-  const fn = agenda?.funcao, caixaPl = ['soldador', 'ajudante'].includes(fn) ? h('section', { class: 'box' }, h('h2', {}, 'Sobreaviso'), h('p', { class: 'd' }, 'Nos dias sem folga você está de sobreaviso.'))
-    : ['tecnico', 'fixo', 'folguista'].includes(fn) ? h('div', { class: 'hojep ' + (pl ? 'sim' : 'nao'), role: 'status' }, pl ? 'De plantão hoje' : 'Sem plantão hoje', pl ? h('small', {}, lugar(pl)) : null) : null;
+  const fn = agenda?.funcao, nomeCod = { F: 'De folga hoje', FC: 'De folga hoje', FE: 'De férias', AF: 'Afastado' }[cod];
+  // Quem não está de folga está de sobreaviso; o escalado é a prioridade do chamado.
+  const caixaPl = !fn || fn === 'coordenador' ? null : h('div', { class: 'hojep ' + (cod ? 'folga' : pl ? 'sim' : 'nao'), role: 'status' }, nomeCod || 'Sobreaviso', !cod && pl ? h('small', {}, `Você é a prioridade hoje · ${lugar(pl)}`) : null);
   tela(h('p', { class: 'd' }, h('b', { style: 'color:var(--texto)' }, EU.nome)), falha ? h('div', { class: 'st amarelo' }, 'Localização não está chegando', h('small', {}, falha), app ? h('button', { class: 'btn2', type: 'button', style: 'margin-top:10px', onclick: () => APP.corrigir() }, 'Corrigir') : null) : null, caixaPl,
     h('section', { class: 'box' }, h('h2', {}, `Minha escala · ${nomeMes(m)}`), cal,
-      h('div', { style: 'margin-top:10px' }, [['Folgas', dias('F')], ['Folga concedida', dias('FC')], ['Férias', dias('FE')], ['Plantão', pls]].filter(([, l]) => l.length).map(([r, l]) => h('div', { class: 'lin' }, h('b', {}, r), h('span', {}, faixa(l))))),
-      h('p', { class: 'leg' }, 'Contorno vermelho = plantão. Troca do plantão: sexta às 16h.')),
+      h('div', { style: 'margin-top:10px' }, [['Folgas', dias('F')], ['Folga concedida', dias('FC')], ['Férias', dias('FE')], ['Prioridade', pls]].filter(([, l]) => l.length).map(([r, l]) => h('div', { class: 'lin' }, h('b', {}, r), h('span', {}, faixa(l))))),
+      h('p', { class: 'leg' }, 'Contorno vermelho = você é a prioridade do chamado. Troca: sexta às 16h. Nos demais dias sem folga, você está de sobreaviso.')),
     loc);
 }
 
